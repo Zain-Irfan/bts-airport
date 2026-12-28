@@ -15,8 +15,9 @@ panel (staff) to manage bookings, drivers, vehicle types, contacts, and site set
 - **Live site:** **https://mrmtaxi.co.uk** (DigitalOcean server, since 2026-11-17; `www.` redirects to it). DNS + registration at
   **Porkbun** (A `@` and `www` → 159.65.19.166). Old `bts-airport.vercel.app` (Vercel + Aiven) is retired — don't use it.
   `londonairporttaxiservices.co.uk` (also Porkbun) still points at the dead Cloudways server (206.189.112.199).
-- **Brand name:** "MRM Executive Voyage" (renamed from "London Airport Taxi Services", which itself replaced "BTS"). The domain is still `londonairporttaxiservices.co.uk`.
-- **Git remote:** `github.com/Zain-Irfan/bts-airport` (repo still named bts-airport), branch `main`.
+- **Brand name:** "MRM Executive Voyage" (renamed from "London Airport Taxi Services", which itself replaced "BTS"). The homepage hero heading is "MRM Taxi".
+- **Git remote:** `github.com/Zain-Irfan/bts-airport` (repo still named bts-airport, **public**: never put
+  secrets or personal data in it). Work happens on `mrm-redesign` (the branch `mrm-deploy` ships); `main` is far behind.
 
 ## Tech stack
 | Thing | Version / detail |
@@ -115,7 +116,9 @@ See `apps/web/src/lib/prisma.ts`: it parses `DATABASE_URL` and passes
   (client) / `SiteSettingsProvider`.
 - All phone/WhatsApp/email displays site-wide are wired to these settings — no hardcoded
   contact info remains in the pages.
-- Public pages are **prerendered and cached** (Vercel too), so admin saves to settings/vehicle types call
+- **Admin → Settings → Admin account** (`AdminAccountCard` → `PATCH /api/admin/account`): each admin changes their own login
+  email/password; needs the current password, then signs out.
+- Public pages are **prerendered and cached**, so admin saves to settings/vehicle types call
   `refreshPublicPages()` (`src/lib/site-cache.ts` → `revalidatePath("/", "layout")`). New admin routes that change
   public content must call it too. The homepage fleet comes from active vehicle types (`src/lib/home-fleet.ts`).
 
@@ -168,20 +171,23 @@ See `apps/web/src/lib/prisma.ts`: it parses `DATABASE_URL` and passes
 - Admin Create/Edit/Delete bookings (modal + confirm), vehicle-type dropdown.
 - Call/Phone number added to Admin Settings and wired site-wide.
 
-## Before go-live — replace placeholders (in Admin → Settings)
-- **WhatsApp number** (default `447700140900` — placeholder)
-- **Call/Phone number** (default `+44 2080 5090 14` — placeholder)
-- **Contact email** (still `support@BTS.uk` — placeholder, old brand)
-- **Email sender**: set `EMAIL_FROM` env (fallback is `MRM Executive Voyage <bookings@bts.uk>`, a placeholder address)
-- If the logo graphic still reads oddly, supply a cleaner/transparent logo.
+## SEO status and plan (nothing built yet)
+- **Have:** title + description on every page, `sitemap.xml`, `robots.txt`, one H1 per page.
+- **Missing:** canonical tags (only `/taxi-quote` has any), JSON-LD structured data, a blog (`next.config.ts` redirects `/blog` to `/`:
+  remove that redirect when a blog is added).
+- **All page copy is hardcoded**, so an SEO person can't edit content without a developer. Proposed, awaiting a decision: admin screens
+  for (1) blog/articles with drafts, (2) per-page title/description/share image, (3) FAQs, plus canonicals and JSON-LD.
+- **WordPress was considered:** it can't run this app, so a full move means rebuilding quotes, payments, admin and the driver API
+  (`/api/mobile/v1`). Fallback if WordPress is required: WordPress for content, this app on a subdomain for booking.
 
 ## Known open items / watch-list
-- Payments switched from Revolut to Stripe. The `payment_sessions.revolutOrderId` column is kept only
-  for old records; new payments use `stripeSessionId`.
-- Geoapify: until `GEOAPIFY_API_KEY` is set there are no address suggestions, no route map, and
-  **all prices use the 28-mile fallback**.
-- Import local DB data to live + create the live admin user if not done.
+- **Customer emails still go to the test inbox:** `RESEND_TEST_EMAIL` is set on the server. Verify the sending domain in Resend, check
+  `EMAIL_FROM`, then remove that line from the shared env and reload PM2 (`mrm-set-env` can't clear a value).
+- **Rating/review figures are hardcoded** in 7 files (`grep -rE "1,?538" apps/web/src`): replace with the client's verified figures or remove.
+- `bts-airport.vercel.app` is still online and uses the old Aiven DB, so bookings made there never reach the live site. Pause it.
+- Payments switched from Revolut to Stripe. `payment_sessions.revolutOrderId` and the `revolut_secret_key` settings row are leftovers.
 - Social links in the footer are still placeholder URLs.
+- Contact details (phone, WhatsApp, email) are set to real values in Admin → Settings.
 
 ## Rendering / SEO gotchas
 - **Don't add a root `app/loading.tsx`** (or one on indexed public pages). It wraps the page in a
