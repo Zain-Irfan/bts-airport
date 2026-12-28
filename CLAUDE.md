@@ -99,6 +99,9 @@ See `apps/web/src/lib/prisma.ts`: it parses `DATABASE_URL` and passes
 - **Deploy**: push to GitHub, then `ssh … root@159.65.19.166 mrm-deploy` (clones `mrm-redesign`, builds beside the live release, switches the
   symlink, `pm2 reload` — zero downtime; a failed build leaves the live site untouched). No auto-deploy from GitHub yet.
 - **Backups**: `/usr/local/bin/mrm-backup` nightly 02:30 → `/var/backups/mrm/*.sql.gz` (14 days). Restore: `gunzip -c FILE | mysql mrm`.
+- **Start args must be `-H localhost` + `NODE_OPTIONS=--dns-result-order=ipv4first`** (in the PM2 config, not in git). With `-H 127.0.0.1` Next treats
+  the rewrites in `src/proxy.ts` as external, so new/moved/draft pages answer 500; with `localhost` alone it binds IPv6 only and Caddy can't reach it.
+  To test proxy changes locally, send `X-Forwarded-Proto: https`.
 - **Gotchas**: run PM2 as `mrm` *from /home/mrm* (`sudo -u mrm -H bash -lc "cd /home/mrm && pm2 …"`) — from /root it fails with `spawn node EACCES`.
   DB user `mrm` uses `mysql_native_password`: with MySQL 8's default `caching_sha2_password` the mariadb driver fails after every
   MySQL restart ("RSA public key is not available client side").
@@ -171,14 +174,23 @@ See `apps/web/src/lib/prisma.ts`: it parses `DATABASE_URL` and passes
 - Admin Create/Edit/Delete bookings (modal + confirm), vehicle-type dropdown.
 - Call/Phone number added to Admin Settings and wired site-wide.
 
-## SEO status and plan (nothing built yet)
-- **Have:** title + description on every page, `sitemap.xml`, `robots.txt`, one H1 per page.
-- **Missing:** canonical tags (only `/taxi-quote` has any), JSON-LD structured data, a blog (`next.config.ts` redirects `/blog` to `/`:
-  remove that redirect when a blog is added).
-- **All page copy is hardcoded**, so an SEO person can't edit content without a developer. Proposed, awaiting a decision: admin screens
-  for (1) blog/articles with drafts, (2) per-page title/description/share image, (3) FAQs, plus canonicals and JSON-LD.
-- **WordPress was considered:** it can't run this app, so a full move means rebuilding quotes, payments, admin and the driver API
-  (`/api/mobile/v1`). Fallback if WordPress is required: WordPress for content, this app on a subdomain for booking.
+## Website content admin (SEO)
+Admin → **Pages, Images, Menus, Redirects, SEO Settings, Settings**. Code in `src/lib/cms/`, `src/components/cms/` (public), `src/components/admin/cms/` (screens).
+- **`pages` rows store only what admins changed**; the defaults are in `src/lib/cms/builtin-pages.ts`. A new coded public page must be added there
+  and use `builtinMetadata()` + `<PageExtras>` like its neighbours. Admin-made pages render at the internal route `/cms/<id>`; `/preview/<id>` is staff-only.
+- **`src/proxy.ts`** (Next 16's middleware) does moved slugs, redirects, drafts → 404. It reads an in-memory route table (`routes.ts`, 10 s TTL,
+  cleared on save), so rows edited directly in the DB take up to 10 s.
+- Changing a published slug adds a 301 and rewrites menu/content links (`move-page.ts`). Don't hardcode redirects in `next.config.ts`.
+- All admin input is validated in `validate.ts`; rich text is a small Markdown subset rendered as React elements, never raw HTML. Only the
+  custom code boxes accept scripts. `/api/admin/settings` refuses unknown keys: add new ones to `settingsFields`.
+- GTM, GA4 and custom scripts load only after the visitor accepts cookies (UK PECR), and never on `/admin` or `/preview`.
+- `robots.txt` and `sitemap.xml` are app routes. No rating/review schema is emitted because the review figures are unverified.
+- Not editable field by field: card/list microcopy inside the designs, and the privacy/terms body (use "show only my sections" for those).
+
+### Schema changes and deploys
+`mrm-deploy` does **not** touch the database. For a schema change: `mrm-backup`, generate SQL with
+`npx prisma migrate diff --from-schema <old> --to-schema prisma/schema.prisma --script`, check it only adds things, pipe it into
+`ssh … 'mysql mrm'`, then `mrm-deploy`. (Done this way for the website admin on 2026-12-28.)
 
 ## Known open items / watch-list
 - **Customer emails still go to the test inbox:** `RESEND_TEST_EMAIL` is set on the server. Verify the sending domain in Resend, check
@@ -186,7 +198,8 @@ See `apps/web/src/lib/prisma.ts`: it parses `DATABASE_URL` and passes
 - **Rating/review figures are hardcoded** in 7 files (`grep -rE "1,?538" apps/web/src`): replace with the client's verified figures or remove.
 - `bts-airport.vercel.app` is still online and uses the old Aiven DB, so bookings made there never reach the live site. Pause it.
 - Payments switched from Revolut to Stripe. `payment_sessions.revolutOrderId` and the `revolut_secret_key` settings row are leftovers.
-- Social links in the footer are still placeholder URLs.
+- Social links: the footer shows only profiles filled in under Admin → Settings (none yet).
+- **An SEO login is a full staff login** (bookings, customer details, licences). A restricted content-editor role doesn't exist yet.
 - Contact details (phone, WhatsApp, email) are set to real values in Admin → Settings.
 
 ## Rendering / SEO gotchas
