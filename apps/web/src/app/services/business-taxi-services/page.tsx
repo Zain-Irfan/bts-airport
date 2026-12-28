@@ -1,14 +1,11 @@
-import type { Metadata } from "next";
 import { serviceContent } from "@/app/services/service-content";
 import { ServiceDetailTemplate } from "@/components/services/ServiceDetailTemplate";
+import { builtinMetadata, getBuiltinPage } from "@/lib/cms/pages";
 
-export const metadata: Metadata = {
-  title: "Business Taxi Services",
-  description: "Reliable business taxis and corporate transfers across London, with fixed pricing, professional drivers and account options.",
-};
+const PATH = "/services/business-taxi-services";
 
-export default function BusinessTaxiServicesPage() {
-  const content = serviceContent["business-taxi-services"];
-  return <ServiceDetailTemplate content={content} />;
+export const generateMetadata = () => builtinMetadata(PATH);
+
+export default async function BusinessTaxiServicesPage() {
+  return <ServiceDetailTemplate content={serviceContent["business-taxi-services"]} page={await getBuiltinPage(PATH)} />;
 }
-

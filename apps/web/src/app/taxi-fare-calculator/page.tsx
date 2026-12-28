@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import {
   BadgeDollarSign,
@@ -16,19 +15,14 @@ import { FaWhatsapp } from "react-icons/fa";
 import { FullFooterSection } from "@/components/FullFooterSection";
 import { HomeBookingForm } from "@/components/forms/HomeBookingForm";
 import { SiteTopHeader } from "@/components/layout/SiteTopHeader";
+import { PageBreadcrumbs, PageExtras } from "@/components/cms/PageParts";
+import { InlineText } from "@/components/cms/rich-text";
+import { builtinMetadata, getBuiltinPage } from "@/lib/cms/pages";
 import { Button } from "@/components/ui/button";
 import { getSiteSettings } from "@/lib/site-settings";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { FaqList } from "@/components/cms/FaqList";
 
-export const metadata: Metadata = {
-  title: "Taxi Fare Calculator",
-  description: "Get an instant fixed-price fare for any London journey or airport transfer, with taxes and tolls included and no hidden fees.",
-};
+export const generateMetadata = () => builtinMetadata("/taxi-fare-calculator");
 
 const featureRow = [
   {
@@ -83,50 +77,9 @@ const valueProps = [
   },
 ];
 
-const faqs = [
-  {
-    q: "How is the taxi fare calculated?",
-    a: "Fares combine route distance, vehicle class, time of travel, and any premium add-ons (meet & greet, child seats, return journey). The quote you confirm is the fare you pay.",
-  },
-  {
-    q: "Are there any hidden fees in the quoted price?",
-    a: "No. MRM Executive Voyage quotes include taxes, road tolls, parking on standard airport pickups, and VAT. Optional add-ons are shown clearly before confirmation.",
-  },
-  {
-    q: "Can I get a quote for airport transfers?",
-    a: "Yes — enter your terminal and destination and we'll show a fixed fare across all MRM Executive Voyage airports.",
-  },
-  {
-    q: "How far in advance should I book?",
-    a: "We recommend at least 6–12 hours in advance for best availability and pricing.",
-  },
-  {
-    q: "What vehicle types are available?",
-    a: "Saloon, Estate, Executive, MPV, 8-Seater and Chauffeur classes are available across all London journeys.",
-  },
-  {
-    q: "Can I change my booking after getting a quote?",
-    a: "Yes — bookings can be amended up to the cut-off window in our terms. Some changes may adjust the fare.",
-  },
-  {
-    q: "Do you offer return journey pricing?",
-    a: "Yes — toggle the return option in the booking form for a combined return fare.",
-  },
-  {
-    q: "What payment methods are accepted?",
-    a: "All major cards, Apple Pay, Google Pay, and corporate account billing.",
-  },
-  {
-    q: "How do I contact support about my quote?",
-    a: "Reach our support team 24/7 via phone, WhatsApp, or email — details are in the site footer.",
-  },
-  {
-    q: "Is the fare fixed after I book?",
-    a: "Yes. Once your booking is confirmed, your fare is locked. Optional changes can adjust the final amount.",
-  },
-];
-
 export default async function TaxiFareCalculatorPage() {
+  const page = await getBuiltinPage("/taxi-fare-calculator");
+  const { texts } = page;
   const { whatsapp, phone } = await getSiteSettings();
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -141,6 +94,7 @@ export default async function TaxiFareCalculatorPage() {
       </a>
 
       <SiteTopHeader />
+      <PageBreadcrumbs page={page} />
 
       {/* Hero */}
       <section className="BTS-hero-ambient BTS-luxury-section-1 BTS-grid-bg relative overflow-hidden py-20 lg:py-28">
@@ -155,12 +109,9 @@ export default async function TaxiFareCalculatorPage() {
               </div>
               <span className="BTS-pill">Fare calculator</span>
               <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-                Smarter quotes for every London journey
+                {page.customH1 ?? "Smarter quotes for every London journey"}
               </h1>
-              <p className="max-w-xl text-[15px] leading-relaxed text-body">
-                Enter your route for an instant fixed-fare estimate. Premium
-                vehicles, transparent pricing, professional drivers.
-              </p>
+              <p className="max-w-xl text-[15px] leading-relaxed text-body"><InlineText text={texts["enter-your-route-for-an-instant"]} /></p>
               <div className="flex items-center gap-2 pt-1 text-sm text-gold-ink">
                 <Phone className="h-4 w-4" />
                 {phone}
@@ -198,13 +149,9 @@ export default async function TaxiFareCalculatorPage() {
         <div className="container mx-auto px-4">
           <div className="mx-auto mb-12 max-w-3xl text-center">
             <span className="BTS-pill">Choose a vehicle</span>
-            <h2 className="mt-6 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-              Select the right car for your group
-            </h2>
+            <h2 className="mt-6 text-3xl font-bold tracking-tight text-foreground md:text-4xl">{texts["select-the-right-car-for-your"]}</h2>
             <div className="BTS-divider mx-auto mt-6 w-24" />
-            <p className="mt-6 text-[15px] leading-relaxed text-body">
-              Every option shows passenger and luggage capacity at a glance.
-            </p>
+            <p className="mt-6 text-[15px] leading-relaxed text-body"><InlineText text={texts["every-option-shows-passenger-and-luggage"]} /></p>
           </div>
 
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -251,12 +198,8 @@ export default async function TaxiFareCalculatorPage() {
           </div>
           <div className="space-y-5">
             <span className="BTS-pill">Compare &amp; save</span>
-            <h2 className="text-3xl font-bold tracking-tight text-foreground">Compare taxi fares &amp; save money</h2>
-            <p className="text-[15px] leading-relaxed text-body">
-              Use our calculator to understand your route cost before you
-              commit. MRM Executive Voyage helps you plan smarter with upfront pricing
-              tailored to your pickup, drop-off, and vehicle choice.
-            </p>
+            <h2 className="text-3xl font-bold tracking-tight text-foreground">{texts["compare-taxi-fares-save-money"]}</h2>
+            <p className="text-[15px] leading-relaxed text-body"><InlineText text={texts["use-our-calculator-to-understand-your"]} /></p>
           </div>
         </div>
       </section>
@@ -266,12 +209,8 @@ export default async function TaxiFareCalculatorPage() {
         <div className="container mx-auto grid items-center gap-12 px-4 md:grid-cols-2">
           <div className="order-2 space-y-5 md:order-1">
             <span className="BTS-pill">No surprises</span>
-            <h2 className="text-3xl font-bold tracking-tight text-foreground">Transparent pricing</h2>
-            <p className="text-[15px] leading-relaxed text-body">
-              Your quote reflects the journey you book. We focus on clarity so
-              you always know what you&apos;re paying for, from airport runs to
-              cross-town trips.
-            </p>
+            <h2 className="text-3xl font-bold tracking-tight text-foreground">{texts["transparent-pricing"]}</h2>
+            <p className="text-[15px] leading-relaxed text-body"><InlineText text={texts["your-quote-reflects-the-journey-you"]} /></p>
           </div>
           <div className="BTS-purple-glow relative order-1 h-[320px] overflow-hidden rounded-2xl md:order-2">
             <img
@@ -297,11 +236,8 @@ export default async function TaxiFareCalculatorPage() {
           </div>
           <div className="space-y-5">
             <span className="BTS-pill">Fast booking</span>
-            <h2 className="text-3xl font-bold tracking-tight text-foreground">Book your ride in seconds</h2>
-            <p className="text-[15px] leading-relaxed text-body">
-              Once you&apos;re happy with the fare, confirm your details and
-              lock your driver. Fast, simple, and built for busy schedules.
-            </p>
+            <h2 className="text-3xl font-bold tracking-tight text-foreground">{texts["book-your-ride-in-seconds"]}</h2>
+            <p className="text-[15px] leading-relaxed text-body"><InlineText text={texts["once-you-re-happy-with-the"]} /></p>
           </div>
         </div>
       </section>
@@ -311,9 +247,7 @@ export default async function TaxiFareCalculatorPage() {
         <div className="container mx-auto px-4">
           <div className="mx-auto mb-12 max-w-3xl text-center">
             <span className="BTS-pill">Why MRM Executive Voyage</span>
-            <h2 className="mt-6 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-              Built around your London journey
-            </h2>
+            <h2 className="mt-6 text-3xl font-bold tracking-tight text-foreground md:text-4xl">{texts["built-around-your-london-journey"]}</h2>
             <div className="BTS-divider mx-auto mt-6 w-24" />
           </div>
           <div className="mx-auto grid max-w-5xl gap-x-14 gap-y-12 md:grid-cols-2">
@@ -340,22 +274,14 @@ export default async function TaxiFareCalculatorPage() {
         <div className="container mx-auto max-w-3xl px-4">
           <div className="mb-12 text-center">
             <span className="BTS-pill">FAQs</span>
-            <h2 className="mt-6 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-              Frequently asked questions
-            </h2>
+            <h2 className="mt-6 text-3xl font-bold tracking-tight text-foreground md:text-4xl">{texts["frequently-asked-questions"]}</h2>
             <div className="BTS-divider mx-auto mt-6 w-24" />
           </div>
-          <Accordion type="single" collapsible className="w-full">
-            {faqs.map((item, i) => (
-              <AccordionItem key={item.q} value={`faq-${i}`}>
-                <AccordionTrigger>{item.q}</AccordionTrigger>
-                <AccordionContent>{item.a}</AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+          <FaqList items={page.faqs} />
         </div>
       </section>
 
+      <PageExtras page={page} />
       <FullFooterSection />
     </div>
   );

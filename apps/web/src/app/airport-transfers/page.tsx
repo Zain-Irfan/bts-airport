@@ -1,13 +1,12 @@
-﻿import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Clock3, Briefcase, ShieldCheck, Plane } from "lucide-react";
 import { FullFooterSection } from "@/components/FullFooterSection";
 import { SiteTopHeader } from "@/components/layout/SiteTopHeader";
+import { PageBreadcrumbs, PageExtras } from "@/components/cms/PageParts";
+import { InlineText } from "@/components/cms/rich-text";
+import { builtinMetadata, getBuiltinPage } from "@/lib/cms/pages";
 
-export const metadata: Metadata = {
-  title: "London Airport Transfers",
-  description: "Pre-book fixed-price transfers to and from Heathrow, Gatwick, Stansted, Luton, London City and Southend airports, available 24/7.",
-};
+export const generateMetadata = () => builtinMetadata("/airport-transfers");
 
 const airports = [
   {
@@ -66,10 +65,13 @@ const features = [
   },
 ];
 
-export default function AirportTransfersPage() {
+export default async function AirportTransfersPage() {
+  const page = await getBuiltinPage("/airport-transfers");
+  const { texts } = page;
   return (
     <div className="min-h-screen bg-background text-foreground">
       <SiteTopHeader />
+      <PageBreadcrumbs page={page} />
 
       <main>
         {/* ── Hero ── */}
@@ -81,13 +83,9 @@ export default function AirportTransfersPage() {
                 Airport transfers
               </p>
               <h1 className="text-4xl font-extrabold tracking-tight text-foreground drop-shadow-sm md:text-5xl lg:text-6xl">
-                Pre-book a reliable transfer to every London airport
+                {page.customH1 ?? "Pre-book a reliable transfer to every London airport"}
               </h1>
-              <p className="mx-auto max-w-2xl text-lg leading-7 text-body">
-                Choose your airport to view transfer info, fixed fares, and
-                start a booking — covered by flight monitoring, free waiting
-                time, and meet &amp; greet on arrival.
-              </p>
+              <p className="mx-auto max-w-2xl text-lg leading-7 text-body"><InlineText text={texts["choose-your-airport-to-view-transfer"]} /></p>
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                 <Link
                   href="/taxi-fare-calculator"
@@ -108,14 +106,9 @@ export default function AirportTransfersPage() {
                 <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-ink">
                   Coverage
                 </p>
-                <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-                  Every major London airport
-                </h2>
+                <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground md:text-4xl">{texts["every-major-london-airport"]}</h2>
               </div>
-              <p className="max-w-md text-sm leading-6 text-muted-foreground">
-                Fixed pricing, transparent waiting policies, and chauffeur-grade
-                vehicles for every terminal.
-              </p>
+              <p className="max-w-md text-sm leading-6 text-muted-foreground"><InlineText text={texts["fixed-pricing-transparent-waiting-policies-and"]} /></p>
             </div>
 
             <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -179,6 +172,7 @@ export default function AirportTransfersPage() {
         </section>
       </main>
 
+      <PageExtras page={page} />
       <FullFooterSection />
     </div>
   );

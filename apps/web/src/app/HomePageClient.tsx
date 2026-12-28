@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
@@ -7,12 +7,9 @@ import type { HomeFleetVehicle } from "@/lib/home-fleet";
 import { SiteTopHeader } from "@/components/layout/SiteTopHeader";
 import { FullFooterSection } from "@/components/FullFooterSection";
 import { Button } from "@/components/ui/button";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { FaqList } from "@/components/cms/FaqList";
+import { InlineText } from "@/components/cms/rich-text";
+import type { Faq } from "@/lib/cms/types";
 import {
   ArrowRight,
   Award,
@@ -44,41 +41,6 @@ const AIRPORTS = [
   { name: "Luton Airport", desc: "Budget airline connections", img: "/images/airport-fleet-aerial.jpg", slug: "luton" },
   { name: "Stansted Airport", desc: "Reliable northern hub transfers", img: "/images/british-airways-plane.jpg", slug: "stansted" },
   { name: "Southend Airport", desc: "Eastern connection specialist", img: "/images/mpv-airport-boarding.jpg", slug: "southend" },
-];
-
-const FAQS = [
-  {
-    q: "How far in advance should I book my airport transfer?",
-    a: "We recommend pre-booking at least 6–12 hours in advance to lock the best vehicle and a fixed fare. Last-minute bookings are also accepted when we have availability.",
-  },
-  {
-    q: "What happens if my flight is delayed?",
-    a: "We monitor your flight in real-time and automatically adjust the pickup so your driver is there when you land — no extra charges for monitored airport delays.",
-  },
-  {
-    q: "Are your prices fixed or metered?",
-    a: "All MRM Executive Voyage airport and pre-booked transfers are quoted at a fixed fare. The price you confirm at booking is the price you pay — taxes, tolls and parking included.",
-  },
-  {
-    q: "Do you provide child seats?",
-    a: "Yes — infant, child and booster seats are available on request during booking, free of charge.",
-  },
-  {
-    q: "How do I find my driver at the airport?",
-    a: "Standard pickups meet you at the designated terminal pickup zone. Meet-and-greet drivers wait inside arrivals with an MRM Executive Voyage name board.",
-  },
-  {
-    q: "What payment methods do you accept?",
-    a: "We accept all major credit/debit cards, Apple Pay, Google Pay and corporate account billing for business clients.",
-  },
-  {
-    q: "Can I cancel or amend my booking?",
-    a: "You can amend or cancel free of charge up to the cut-off window defined in our terms — typically 3 hours before pickup for London and 7 hours for out-of-London journeys.",
-  },
-  {
-    q: "Is the 45-minute waiting time really free?",
-    a: "Yes. We include up to 45 free waiting minutes for Heathrow arrivals and 30 minutes for other London airports — measured from your actual landing time.",
-  },
 ];
 
 function SectionHeading({
@@ -118,7 +80,17 @@ function CheckList({ items }: { items: string[] }) {
   );
 }
 
-export default function HomePageClient({ fleet }: { fleet: HomeFleetVehicle[] }) {
+type Props = {
+  fleet: HomeFleetVehicle[];
+  /** Wording, H1 and FAQs from Admin → Pages (defaults in src/lib/cms) */
+  texts: Record<string, string>;
+  customH1: string | null;
+  faqs: Faq[];
+  /** Extra sections + structured data, rendered on the server */
+  extras: React.ReactNode;
+};
+
+export default function HomePageClient({ fleet, texts, customH1, faqs, extras }: Props) {
   const { whatsapp, phone } = useSiteSettings();
   return (
     <div className="min-h-screen overflow-x-hidden bg-background font-sans">
@@ -162,14 +134,15 @@ export default function HomePageClient({ fleet }: { fleet: HomeFleetVehicle[] })
               </div>
 
               <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-[3.5rem]">
-                MRM Taxi{" "}
-                <span className="block text-gold">anytime you need.</span>
+                {customH1 ?? (
+                  <>
+                    MRM Taxi{" "}
+                    <span className="block text-gold">anytime you need.</span>
+                  </>
+                )}
               </h1>
 
-              <p className="max-w-xl text-base leading-relaxed text-body sm:text-lg">
-                Pre-booked transfers to, from and within London. Reliable,
-                professional drivers and guaranteed lowest prices.
-              </p>
+              <p className="max-w-xl text-base leading-relaxed text-body sm:text-lg"><InlineText text={texts["pre-booked-transfers-to-from-and"]} /></p>
 
               <ul className="grid max-w-xl grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
                 {[
@@ -251,8 +224,8 @@ export default function HomePageClient({ fleet }: { fleet: HomeFleetVehicle[] })
         <div className="container mx-auto px-4">
           <SectionHeading
             eyebrow="Our promise"
-            title="Why choose MRM Executive Voyage"
-            description="Every journey comes with our commitment to quality, reliability, and the best value in London."
+            title={texts["why-choose-mrm-executive-voyage"]}
+            description={<InlineText text={texts["every-journey-comes-with-our-commitment"]} />}
           />
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[
@@ -278,8 +251,8 @@ export default function HomePageClient({ fleet }: { fleet: HomeFleetVehicle[] })
         <div className="container mx-auto px-4">
           <SectionHeading
             eyebrow="How it works"
-            title="Booked in three simple steps"
-            description="From quote to drop-off, everything is handled online — with a real person on hand 24/7 if you need us."
+            title={texts["booked-in-three-simple-steps"]}
+            description={<InlineText text={texts["from-quote-to-drop-off-everything"]} />}
           />
           <ol className="relative grid gap-10 md:grid-cols-3 md:gap-8">
             <div className="absolute left-[16.66%] right-[16.66%] top-7 hidden h-px bg-border md:block" aria-hidden />
@@ -318,8 +291,8 @@ export default function HomePageClient({ fleet }: { fleet: HomeFleetVehicle[] })
               align="left"
               className="max-w-2xl"
               eyebrow="Airport transfers"
-              title="Transfers to every London airport"
-              description="Reliable, punctual transfers to and from all major London airports. We monitor your flight to ensure we're there exactly when you need us."
+              title={texts["transfers-to-every-london-airport"]}
+              description={<InlineText text={texts["reliable-punctual-transfers-to-and-from"]} />}
             />
             <Link href="/airport-transfers" className="BTS-link inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold">
               View all airports <ArrowRight className="h-4 w-4" />
@@ -356,8 +329,8 @@ export default function HomePageClient({ fleet }: { fleet: HomeFleetVehicle[] })
         <div className="container mx-auto px-4">
           <SectionHeading
             eyebrow="Our fleet"
-            title="A vehicle for every journey"
-            description="From everyday saloons to spacious minibuses, our immaculately maintained fleet is ready to serve."
+            title={texts["a-vehicle-for-every-journey"]}
+            description={<InlineText text={texts["from-everyday-saloons-to-spacious-minibuses"]} />}
           />
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {fleet.map((vehicle) => (
@@ -400,8 +373,8 @@ export default function HomePageClient({ fleet }: { fleet: HomeFleetVehicle[] })
               <SectionHeading
                 align="left"
                 eyebrow="Every journey"
-                title="Find the perfect taxi service for every journey"
-                description="Our services are designed to cater to every specific requirement. From standard point-to-point transfers to extensive corporate roadshows, we have the logistical capability and the premium vehicles to deliver excellence."
+                title={texts["find-the-perfect-taxi-service-for"]}
+                description={<InlineText text={texts["our-services-are-designed-to-cater"]} />}
               />
               <CheckList
                 items={[
@@ -437,8 +410,8 @@ export default function HomePageClient({ fleet }: { fleet: HomeFleetVehicle[] })
               <SectionHeading
                 align="left"
                 eyebrow="Why us"
-                title="Why MRM Executive Voyage is the right choice"
-                description="We don't just provide a ride; we provide a reliable transport partnership. With a focus on professionalism, punctuality, and comfort, we stand out as London's premier transfer service."
+                title={texts["why-mrm-executive-voyage-is-the"]}
+                description={<InlineText text={texts["we-don-t-just-provide-a"]} />}
               />
               <CheckList
                 items={[
@@ -461,7 +434,7 @@ export default function HomePageClient({ fleet }: { fleet: HomeFleetVehicle[] })
         <div className="container mx-auto px-4">
           <SectionHeading
             eyebrow="Customer reviews"
-            title="What our passengers say"
+            title={texts["what-our-passengers-say"]}
             description={
               <span className="inline-flex items-center gap-2">
                 <span className="flex">
@@ -485,43 +458,18 @@ export default function HomePageClient({ fleet }: { fleet: HomeFleetVehicle[] })
         <div className="container mx-auto grid gap-12 px-4 lg:grid-cols-2 lg:gap-16">
           <div>
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-gold-ink">Pre-book online</p>
-            <h2 className="mb-5 text-2xl tracking-tight text-foreground md:text-3xl">
-              Pre-book taxis online with MRM Executive Voyage
-            </h2>
+            <h2 className="mb-5 text-2xl tracking-tight text-foreground md:text-3xl">{texts["pre-book-taxis-online-with-mrm"]}</h2>
             <div className="space-y-4 leading-relaxed text-body">
-              <p>
-                MRM Executive Voyage is your trusted partner for executive transport across
-                London and its major airports. Whether you&apos;re heading to a
-                crucial business meeting, catching a flight from Heathrow, or
-                simply exploring the city, our pre-booking platform ensures a
-                seamless, comfortable journey from start to finish.
-              </p>
-              <p>
-                With transparent pricing, professional drivers, and a diverse
-                fleet tailored to your requirements, we take the stress out of
-                London travel.
-              </p>
+              <p><InlineText text={texts["mrm-executive-voyage-is-your-trusted"]} /></p>
+              <p><InlineText text={texts["with-transparent-pricing-professional-drivers-and"]} /></p>
             </div>
           </div>
           <div>
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-gold-ink">Local expertise</p>
-            <h2 className="mb-5 text-2xl tracking-tight text-foreground md:text-3xl">
-              Why choose us for your London travel?
-            </h2>
+            <h2 className="mb-5 text-2xl tracking-tight text-foreground md:text-3xl">{texts["why-choose-us-for-your-london"]}</h2>
             <div className="space-y-4 leading-relaxed text-body">
-              <p>
-                Navigating London&apos;s busy streets and airports requires local
-                expertise and reliable logistics. We&apos;ve built our reputation
-                on ensuring every passenger reaches their destination comfortably
-                and safely. Our advanced booking system, flight monitoring
-                technology, and dedicated customer support team work in tandem to
-                deliver an unparalleled service experience.
-              </p>
-              <p>
-                Whether you are a solo traveler, a family on vacation, or a
-                corporate team, we have the right vehicle and the right driver for
-                you. Experience the MRM Executive Voyage difference today.
-              </p>
+              <p><InlineText text={texts["navigating-london-s-busy-streets-and"]} /></p>
+              <p><InlineText text={texts["whether-you-are-a-solo-traveler"]} /></p>
             </div>
           </div>
         </div>
@@ -533,14 +481,8 @@ export default function HomePageClient({ fleet }: { fleet: HomeFleetVehicle[] })
           <div className="grid items-center gap-12 md:grid-cols-2">
             <div className="space-y-6">
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-ink">Mobile app</p>
-              <h2 className="text-3xl tracking-tight text-foreground md:text-4xl">
-                Get an instant quote with the MRM Executive Voyage app
-              </h2>
-              <p className="text-lg leading-relaxed text-body">
-                Book your ride faster, track your driver in real-time, and
-                manage all your bookings from your pocket. Available on iOS
-                and Android.
-              </p>
+              <h2 className="text-3xl tracking-tight text-foreground md:text-4xl">{texts["get-an-instant-quote-with-the"]}</h2>
+              <p className="text-lg leading-relaxed text-body"><InlineText text={texts["book-your-ride-faster-track-your"]} /></p>
               <div className="flex flex-wrap gap-3 pt-2">
                 <Button size="lg" className="h-12 px-7">App Store</Button>
                 <Button size="lg" variant="outline" className="h-12 px-7">Google Play</Button>
@@ -564,12 +506,12 @@ export default function HomePageClient({ fleet }: { fleet: HomeFleetVehicle[] })
             <SectionHeading
               align="left"
               eyebrow="Frequently asked"
-              title="Frequently asked questions"
-              description="Everything you need to know about booking with MRM Executive Voyage."
+              title={texts["frequently-asked-questions"]}
+              description={<InlineText text={texts["everything-you-need-to-know-about"]} />}
             />
             <div className="rounded-2xl bg-navy p-6 text-white">
-              <p className="text-lg font-bold text-white">Still have a question?</p>
-              <p className="mt-1 text-sm text-[#C6D1E1]">Our team is available 24/7 by phone or WhatsApp.</p>
+              <p className="text-lg font-bold text-white"><InlineText text={texts["still-have-a-question"]} /></p>
+              <p className="mt-1 text-sm text-[#C6D1E1]"><InlineText text={texts["our-team-is-available-24-7"]} /></p>
               <div className="mt-5 flex flex-col gap-2 sm:flex-row lg:flex-col xl:flex-row">
                 <a href={telHref(phone)} className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-gold px-5 text-sm font-bold text-navy transition-colors hover:bg-gold-hover">
                   <Phone className="h-4 w-4" /> Call us
@@ -581,17 +523,11 @@ export default function HomePageClient({ fleet }: { fleet: HomeFleetVehicle[] })
             </div>
           </div>
 
-          <Accordion type="single" collapsible className="w-full">
-            {FAQS.map((item, i) => (
-              <AccordionItem key={item.q} value={`item-${i}`}>
-                <AccordionTrigger>{item.q}</AccordionTrigger>
-                <AccordionContent>{item.a}</AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+          <FaqList items={faqs} />
         </div>
       </section>
 
+      {extras}
       <FullFooterSection />
     </div>
   );

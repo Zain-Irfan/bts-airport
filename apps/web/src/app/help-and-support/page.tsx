@@ -1,22 +1,25 @@
-﻿import type { Metadata } from "next";
 import { Mail, Phone, Clock, Headphones } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { FullFooterSection } from "@/components/FullFooterSection";
 import { SiteTopHeader } from "@/components/layout/SiteTopHeader";
+import { PageBreadcrumbs, PageExtras } from "@/components/cms/PageParts";
+import { InlineText } from "@/components/cms/rich-text";
+import { builtinMetadata, getBuiltinPage } from "@/lib/cms/pages";
 import { getSiteSettings } from "@/lib/site-settings";
 import { telHref } from "@/lib/phone";
+import { hoursLine } from "@/lib/cms/site-config";
 
-export const metadata: Metadata = {
-  title: "Help & Support",
-  description: "Questions about a booking? Contact MRM Executive Voyage 24/7 by phone, WhatsApp or email, and find answers to common questions.",
-};
+export const generateMetadata = () => builtinMetadata("/help-and-support");
 
 export default async function HelpAndSupportPage() {
-  const { phone, whatsapp, email } = await getSiteSettings();
+  const page = await getBuiltinPage("/help-and-support");
+  const { texts } = page;
+  const { phone, whatsapp, email, hours } = await getSiteSettings();
   return (
     <div className="min-h-screen bg-background text-foreground">
       <SiteTopHeader />
+      <PageBreadcrumbs page={page} />
 
       <main>
         {/* ── Hero ── */}
@@ -27,12 +30,9 @@ export default async function HelpAndSupportPage() {
               Help &amp; support
             </p>
             <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-foreground drop-shadow-sm md:text-5xl">
-              We&apos;re here, around the clock
-            </h1>
-            <p className="mt-5 text-lg leading-7 text-body">
-              Reach the MRM Executive Voyage team 24/7. Send us a message below and we&apos;ll
-              respond as quickly as possible — usually within the hour.
-            </p>
+                {page.customH1 ?? "We're here, around the clock"}
+              </h1>
+            <p className="mt-5 text-lg leading-7 text-body"><InlineText text={texts["reach-the-mrm-executive-voyage-team"]} /></p>
           </div>
         </section>
 
@@ -44,13 +44,8 @@ export default async function HelpAndSupportPage() {
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-ink">
                 Reach us directly
               </p>
-              <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-                Talk to a real person
-              </h2>
-              <p className="text-muted-foreground">
-                Pick the channel that suits you. Our team is available day and
-                night for bookings, changes, and any questions.
-              </p>
+              <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">{texts["talk-to-a-real-person"]}</h2>
+              <p className="text-muted-foreground"><InlineText text={texts["pick-the-channel-that-suits-you"]} /></p>
 
               <div className="mt-6 space-y-3">
                 <ChannelCard
@@ -77,20 +72,16 @@ export default async function HelpAndSupportPage() {
                 <ChannelCard
                   icon={<Clock className="h-5 w-5" />}
                   label="Hours"
-                  primary="Open 24/7"
-                  secondary="Including weekends &amp; bank holidays"
+                  primary={hoursLine(hours)}
+                  secondary={hours.always ? "Including weekends &amp; bank holidays" : "UK time"}
                 />
               </div>
             </div>
 
             {/* Form card */}
             <div className="BTS-card p-7 md:p-9">
-              <h3 className="text-2xl font-bold tracking-tight text-foreground">
-                Send a message
-              </h3>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Tell us what you need and we&apos;ll get back to you fast.
-              </p>
+              <h3 className="text-2xl font-bold tracking-tight text-foreground">{texts["send-a-message"]}</h3>
+              <p className="mt-2 text-sm text-muted-foreground"><InlineText text={texts["tell-us-what-you-need-and"]} /></p>
 
               <ContactForm />
             </div>
@@ -98,6 +89,7 @@ export default async function HelpAndSupportPage() {
         </section>
       </main>
 
+      <PageExtras page={page} />
       <FullFooterSection />
     </div>
   );

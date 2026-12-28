@@ -215,7 +215,67 @@ model Upload {
   /// MEDIUMBLOB holds up to 16MB; uploads are capped at 5MB
   data        Bytes    @db.MediumBlob
   isPrivate   Boolean  @default(false)
+  /// Shown in Admin → Images. Other uploads (vehicle photos, licences) never appear there.
+  inLibrary   Boolean  @default(false)
+  /// Used in the public URL: /media/<id>/<fileName>.<ext>
+  fileName    String?  @db.VarChar(120)
+  altText     String?  @db.VarChar(255)
+  caption     String?  @db.VarChar(500)
+  width       Int?
+  height      Int?
   createdAt   DateTime @default(now())
 
+  @@index([inLibrary, createdAt])
   @@map("uploads")
+}
+
+// ─── Website pages (SEO + content, managed in Admin → Pages) ─
+
+enum PageStatus {
+  DRAFT
+  PUBLISHED
+}
+
+/// One row per public page. Pages that exist in code have `builtinPath` (their real route) and only store
+/// what an admin changed — null means "use the default from src/lib/cms/builtin-pages.ts".
+model Page {
+  id              String     @id @default(cuid())
+  /// Current public address, e.g. /airport-transfers/heathrow
+  path            String     @unique @db.VarChar(191)
+  builtinPath     String?    @unique @db.VarChar(191)
+  /// Internal name shown in the admin list
+  name            String     @db.VarChar(160)
+  status          PageStatus @default(DRAFT)
+  metaTitle       String?    @db.VarChar(255)
+  metaDescription String?    @db.VarChar(500)
+  h1              String?    @db.VarChar(255)
+  breadcrumbLabel String?    @db.VarChar(120)
+  canonicalUrl    String?    @db.VarChar(500)
+  noIndex         Boolean    @default(false)
+  shareImageUrl   String?    @db.VarChar(500)
+  /// "auto" = the page's default type
+  schemaType      String     @default("auto") @db.VarChar(40)
+  customJsonLd    String?    @db.MediumText
+  /// Built-in pages only: hide the original design and show just the sections
+  sectionsOnly    Boolean    @default(false)
+  /// JSON: PageContent in src/lib/cms/types.ts
+  content         String     @db.LongText
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  @@map("pages")
+}
+
+model Redirect {
+  id          String   @id @default(cuid())
+  fromPath    String   @unique @db.VarChar(191)
+  /// A path on this site or a full https:// address
+  toUrl       String   @db.VarChar(500)
+  statusCode  Int      @default(301)
+  /// Created by the system when a page's slug changed
+  isAutomatic Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("redirects")
 }

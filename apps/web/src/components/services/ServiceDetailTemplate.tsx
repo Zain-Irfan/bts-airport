@@ -13,16 +13,20 @@ import { FullFooterSection } from "@/components/FullFooterSection";
 import { HomeBookingForm } from "@/components/forms/HomeBookingForm";
 import { SiteTopHeader } from "@/components/layout/SiteTopHeader";
 import { Button } from "@/components/ui/button";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { FaqList } from "@/components/cms/FaqList";
+import { PageBreadcrumbs, PageExtras } from "@/components/cms/PageParts";
+import { InlineText, toParagraphs } from "@/components/cms/rich-text";
+import type { ResolvedPage } from "@/lib/cms/pages";
 import type { ServiceContent } from "@/app/services/service-content";
 import { getSiteSettings } from "@/lib/site-settings";
 
-export async function ServiceDetailTemplate({ content }: { content: ServiceContent }) {
+export async function ServiceDetailTemplate({
+  content,
+  page,
+}: {
+  content: ServiceContent;
+  page: ResolvedPage;
+}) {
   const { whatsapp, phone } = await getSiteSettings();
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
@@ -37,6 +41,7 @@ export async function ServiceDetailTemplate({ content }: { content: ServiceConte
       </a>
 
       <SiteTopHeader />
+      <PageBreadcrumbs page={page} />
 
       {/* Hero */}
       <section className="BTS-hero-ambient BTS-luxury-section-1 BTS-grid-bg relative overflow-hidden py-20 lg:py-28">
@@ -59,10 +64,10 @@ export async function ServiceDetailTemplate({ content }: { content: ServiceConte
               </div>
               <span className="BTS-pill">{content.title}</span>
               <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-                {content.hero}
+                {page.h1}
               </h1>
               <p className="max-w-xl text-[15px] leading-relaxed text-body">
-                {content.subtitle}
+                <InlineText text={page.texts.subtitle} />
               </p>
               <div className="flex flex-col gap-3 text-sm text-gold-ink sm:flex-row sm:items-center">
                 <div className="flex items-center gap-2">
@@ -141,11 +146,11 @@ export async function ServiceDetailTemplate({ content }: { content: ServiceConte
           <div className="space-y-5">
             <span className="BTS-pill">Premium service</span>
             <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-              {content.section1}
+              {page.texts.section1}
             </h2>
-            {content.section1Paragraphs.map((paragraph) => (
-              <p key={paragraph} className="text-[15px] leading-relaxed text-body">
-                {paragraph}
+            {toParagraphs(page.texts.section1Paragraphs).map((paragraph, i) => (
+              <p key={i} className="text-[15px] leading-relaxed text-body">
+                <InlineText text={paragraph} />
               </p>
             ))}
             <Button asChild className="mt-2">
@@ -161,11 +166,11 @@ export async function ServiceDetailTemplate({ content }: { content: ServiceConte
           <div className="order-2 space-y-5 md:order-1">
             <span className="BTS-pill">Comfort &amp; reliability</span>
             <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-              {content.section2}
+              {page.texts.section2}
             </h2>
-            {content.section2Paragraphs.map((paragraph) => (
-              <p key={paragraph} className="text-[15px] leading-relaxed text-body">
-                {paragraph}
+            {toParagraphs(page.texts.section2Paragraphs).map((paragraph, i) => (
+              <p key={i} className="text-[15px] leading-relaxed text-body">
+                <InlineText text={paragraph} />
               </p>
             ))}
             <Button asChild className="mt-2">
@@ -197,11 +202,11 @@ export async function ServiceDetailTemplate({ content }: { content: ServiceConte
           <div className="space-y-5">
             <span className="BTS-pill">For every journey</span>
             <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-              {content.section3}
+              {page.texts.section3}
             </h2>
-            {content.section3Paragraphs.map((paragraph) => (
-              <p key={paragraph} className="text-[15px] leading-relaxed text-body">
-                {paragraph}
+            {toParagraphs(page.texts.section3Paragraphs).map((paragraph, i) => (
+              <p key={i} className="text-[15px] leading-relaxed text-body">
+                <InlineText text={paragraph} />
               </p>
             ))}
             <Button asChild className="mt-2">
@@ -219,11 +224,11 @@ export async function ServiceDetailTemplate({ content }: { content: ServiceConte
               {content.gatewayLabel}
             </p>
             <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-              {content.gatewayHeading}
+              {page.texts.gatewayHeading}
             </h2>
-            {content.gatewayParagraphs.map((paragraph) => (
-              <p key={paragraph} className="text-[15px] leading-relaxed text-body">
-                {paragraph}
+            {toParagraphs(page.texts.gatewayParagraphs).map((paragraph, i) => (
+              <p key={i} className="text-[15px] leading-relaxed text-body">
+                <InlineText text={paragraph} />
               </p>
             ))}
             <Button asChild className="mt-2">
@@ -247,12 +252,12 @@ export async function ServiceDetailTemplate({ content }: { content: ServiceConte
           <div className="mx-auto mb-12 max-w-3xl text-center">
             <span className="BTS-pill">Why MRM Executive Voyage</span>
             <h2 className="mt-6 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-              {content.benefitsTitle}
+              {page.texts.benefitsTitle}
             </h2>
             <div className="BTS-divider mx-auto mt-6 w-24" />
           </div>
           <div className="mx-auto grid max-w-5xl gap-x-14 gap-y-12 md:grid-cols-2">
-            {content.benefitsItems.map((item) => {
+            {content.benefitsItems.map((item, i) => {
               const Icon = item.icon;
               return (
                 <div key={item.title} className="text-center">
@@ -260,10 +265,10 @@ export async function ServiceDetailTemplate({ content }: { content: ServiceConte
                     <Icon className="h-6 w-6" />
                   </div>
                   <h3 className="text-xl font-semibold tracking-tight text-foreground">
-                    {item.title}
+                    {page.texts[`benefit${i + 1}Title`]}
                   </h3>
                   <p className="mx-auto mt-3 max-w-md text-[14.5px] leading-relaxed text-body">
-                    {item.desc}
+                    <InlineText text={page.texts[`benefit${i + 1}Text`]} />
                   </p>
                 </div>
               );
@@ -282,30 +287,11 @@ export async function ServiceDetailTemplate({ content }: { content: ServiceConte
             </h2>
             <div className="BTS-divider mx-auto mt-6 w-24" />
           </div>
-          <Accordion type="single" collapsible className="w-full">
-            <AccordionItem value="faq-1">
-              <AccordionTrigger>How early should I book?</AccordionTrigger>
-              <AccordionContent>
-                Booking 6–12 hours in advance gives better vehicle availability
-                and smoother scheduling.
-              </AccordionContent>
-            </AccordionItem>
-            <AccordionItem value="faq-2">
-              <AccordionTrigger>Is the service available 24/7?</AccordionTrigger>
-              <AccordionContent>
-                Yes — our services run around the clock, all year.
-              </AccordionContent>
-            </AccordionItem>
-            <AccordionItem value="faq-3">
-              <AccordionTrigger>Are prices fixed?</AccordionTrigger>
-              <AccordionContent>
-                Yes — pricing is transparent and locked at booking.
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
+          <FaqList items={page.faqs} />
         </div>
       </section>
 
+      <PageExtras page={page} />
       <FullFooterSection />
     </div>
   );

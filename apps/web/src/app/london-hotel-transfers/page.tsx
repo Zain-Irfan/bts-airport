@@ -1,21 +1,15 @@
-import type { Metadata } from "next";
 import { Phone, ShieldCheck, Star } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { FullFooterSection } from "@/components/FullFooterSection";
 import { HomeBookingForm } from "@/components/forms/HomeBookingForm";
 import { SiteTopHeader } from "@/components/layout/SiteTopHeader";
+import { PageBreadcrumbs, PageExtras } from "@/components/cms/PageParts";
+import { InlineText } from "@/components/cms/rich-text";
+import { builtinMetadata, getBuiltinPage } from "@/lib/cms/pages";
 import { getSiteSettings } from "@/lib/site-settings";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { FaqList } from "@/components/cms/FaqList";
 
-export const metadata: Metadata = {
-  title: "London Hotel Transfers",
-  description: "Comfortable, fixed-price transfers between London hotels, airports and stations, with professional drivers available 24/7.",
-};
+export const generateMetadata = () => builtinMetadata("/london-hotel-transfers");
 
 const hotels = [
   { name: "The Savoy Hotel", image: "/images/hotel-chauffeur.jpg" },
@@ -30,50 +24,9 @@ const hotels = [
   { name: "The Dorchester", image: "/images/hotel-chauffeur.jpg" },
 ];
 
-const faqs = [
-  {
-    q: "Does MRM Executive Voyage provide hotel transfers across London?",
-    a: "Yes — fixed-fare hotel pickups and drop-offs across central and greater London.",
-  },
-  {
-    q: "Can I book a transfer both to and from a hotel and airport?",
-    a: "Yes — single or return airport↔hotel transfers at a guaranteed fare.",
-  },
-  {
-    q: "Are MRM Executive Voyage hotel transfers on fixed fare?",
-    a: "Yes. Your quote is locked at booking — taxes, tolls and parking included.",
-  },
-  {
-    q: "How do I book a hotel transfer with MRM Executive Voyage?",
-    a: "Enter pickup hotel and destination, choose your vehicle, and confirm. We handle the rest.",
-  },
-  {
-    q: "Do MRM Executive Voyage transfers run 24/7 from hotels?",
-    a: "Yes — 24/7 service for late-night arrivals and early-morning departures.",
-  },
-  {
-    q: "What vehicle options are available for hotel transfer?",
-    a: "Saloon, Estate, Executive, MPV, 8-Seater and Chauffeur classes.",
-  },
-  {
-    q: "Does MRM Executive Voyage offer meet and greet service at hotels?",
-    a: "Yes — meet-and-greet with name board on request.",
-  },
-  {
-    q: "Can I book group transfer from my hotel location?",
-    a: "Yes — 8-seater and multi-vehicle group transfers for any London hotel.",
-  },
-  {
-    q: "Do MRM Executive Voyage hotel transfers cover tourist attractions and shopping areas?",
-    a: "Yes — hourly chauffeur hire is available for shopping, dining and sightseeing routes.",
-  },
-  {
-    q: "Why should I choose MRM Executive Voyage for London hotel transfers?",
-    a: "Premium fleet, executive drivers, fixed fares, monitored journeys, and 24/7 concierge support.",
-  },
-];
-
 export default async function LondonHotelTransfersPage() {
+  const page = await getBuiltinPage("/london-hotel-transfers");
+  const { texts } = page;
   const { whatsapp, phone } = await getSiteSettings();
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -88,6 +41,7 @@ export default async function LondonHotelTransfersPage() {
       </a>
 
       <SiteTopHeader />
+      <PageBreadcrumbs page={page} />
 
       {/* Hero */}
       <section className="BTS-hero-ambient BTS-luxury-section-1 BTS-grid-bg relative overflow-hidden py-20 lg:py-28">
@@ -110,12 +64,9 @@ export default async function LondonHotelTransfersPage() {
               </div>
               <span className="BTS-pill">Hotel transfers</span>
               <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-                Seamless hotel transfers across London
+                {page.customH1 ?? "Seamless hotel transfers across London"}
               </h1>
-              <p className="max-w-xl text-[15px] leading-relaxed text-body">
-                Hotel-to-airport, airport-to-hotel, or hotel-to-anywhere — book
-                a premium fixed-fare transfer in minutes.
-              </p>
+              <p className="max-w-xl text-[15px] leading-relaxed text-body"><InlineText text={texts["hotel-to-airport-airport-to-hotel"]} /></p>
               <div className="flex flex-col gap-3 text-sm text-gold-ink sm:flex-row sm:items-center">
                 <div className="flex items-center gap-2">
                   <Phone className="h-4 w-4" />
@@ -138,15 +89,9 @@ export default async function LondonHotelTransfersPage() {
         <div className="container mx-auto px-4">
           <div className="mx-auto max-w-4xl text-center">
             <span className="BTS-pill">London hotels</span>
-            <h2 className="mt-6 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-              Choose your hotel for seamless transfers
-            </h2>
+            <h2 className="mt-6 text-3xl font-bold tracking-tight text-foreground md:text-4xl">{texts["choose-your-hotel-for-seamless-transfers"]}</h2>
             <div className="BTS-divider mx-auto mt-6 w-24" />
-            <p className="mt-6 text-[15px] leading-relaxed text-body">
-              From Heathrow to Gatwick, Luton, Stansted, and London City — we
-              handle pickup, route planning, and on-time arrivals for every
-              journey.
-            </p>
+            <p className="mt-6 text-[15px] leading-relaxed text-body"><InlineText text={texts["from-heathrow-to-gatwick-luton-stansted"]} /></p>
           </div>
 
           <div className="mx-auto mt-12 grid max-w-6xl grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
@@ -173,22 +118,14 @@ export default async function LondonHotelTransfersPage() {
         <div className="container mx-auto max-w-3xl px-4">
           <div className="mb-12 text-center">
             <span className="BTS-pill">FAQs</span>
-            <h2 className="mt-6 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-              Frequently asked questions
-            </h2>
+            <h2 className="mt-6 text-3xl font-bold tracking-tight text-foreground md:text-4xl">{texts["frequently-asked-questions"]}</h2>
             <div className="BTS-divider mx-auto mt-6 w-24" />
           </div>
-          <Accordion type="single" collapsible className="w-full">
-            {faqs.map((item, i) => (
-              <AccordionItem key={item.q} value={`faq-${i}`}>
-                <AccordionTrigger>{item.q}</AccordionTrigger>
-                <AccordionContent>{item.a}</AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+          <FaqList items={page.faqs} />
         </div>
       </section>
 
+      <PageExtras page={page} />
       <FullFooterSection />
     </div>
   );

@@ -20,6 +20,11 @@ import {
   BarChart2,
   Settings,
   Calculator,
+  FileText,
+  Image as ImageIcon,
+  PanelTop,
+  CornerUpRight,
+  Search,
 } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { cn } from "@/lib/utils";
@@ -36,6 +41,11 @@ const nav = [
   { label: "Vehicle Categories", href: "/admin/vehicle-categories", icon: Tags            },
   { label: "Vehicle Types",      href: "/admin/vehicle-types",      icon: Bus             },
   { label: "Pricing Test",       href: "/admin/pricing-test",       icon: Calculator      },
+  { label: "Pages",              href: "/admin/pages",              icon: FileText        },
+  { label: "Images",             href: "/admin/images",             icon: ImageIcon       },
+  { label: "Menus",              href: "/admin/menus",              icon: PanelTop        },
+  { label: "Redirects",          href: "/admin/redirects",          icon: CornerUpRight   },
+  { label: "SEO Settings",       href: "/admin/seo",                icon: Search          },
   { label: "Settings",           href: "/admin/settings",           icon: Settings        },
 ];
 

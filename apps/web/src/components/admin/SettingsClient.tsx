@@ -1,8 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Save, MessageCircle, Mail, Phone, CreditCard } from "lucide-react";
-import { useAdminLayout } from "@/components/admin/AdminLayoutContext";
+import { CreditCard } from "lucide-react";
+import { MediaPicker } from "@/components/admin/cms/MediaPicker";
+import { Card, Field, SaveBar, sendJson, Toggle, useSaver } from "@/components/admin/cms/ui";
+import type { SiteSettings } from "@/lib/cms/site-config";
+import { SOCIAL_NETWORKS, WEEK_DAYS, type OpeningHours } from "@/lib/cms/types";
 
 type StripeStatus = {
   mode: "test" | "live" | "none";
@@ -10,129 +13,83 @@ type StripeStatus = {
   webhookConfigured: boolean;
 };
 
-export function SettingsClient({
-  initial,
-  stripe,
-}: {
-  initial: Record<string, string>;
-  stripe: StripeStatus;
-}) {
-  const { theme } = useAdminLayout();
-  const isLight = theme === "light";
+export function SettingsClient({ initial, stripe }: { initial: SiteSettings; stripe: StripeStatus }) {
+  const saver = useSaver();
+  const [form, setForm] = useState(initial);
+  const set = (patch: Partial<SiteSettings>) => { setForm((f) => ({ ...f, ...patch })); saver.touch(); };
+  const setDay = (i: number, patch: Partial<OpeningHours["days"][number]>) =>
+    set({ hours: { ...form.hours, days: form.hours.days.map((d, x) => (x === i ? { ...d, ...patch } : d)) } });
+  const labelColor = "var(--adm-text-muted)";
 
-  const inputBg     = isLight ? "#FFFFFF" : "#071427";
-  const inputBorder = isLight ? "#D1D5DB" : "rgba(192,192,192,0.18)";
-  const inputColor  = isLight ? "#111827" : "#F8F8F8";
-  const labelColor  = isLight ? "#6B7280" : "#A5A7AA";
-
-  const [whatsapp,    setWhatsapp]    = useState(initial["whatsapp_number"]   ?? "447700140900");
-  const [phone,       setPhone]       = useState(initial["contact_phone"]     ?? "+44 2080 5090 14");
-  const [email,       setEmail]       = useState(initial["contact_email"]     ?? "support@BTS.uk");
-  const [saving,      setSaving]      = useState(false);
-  const [saved,       setSaved]       = useState(false);
-
-  async function handleSave() {
-    setSaving(true);
-    await fetch("/api/admin/settings", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        whatsapp_number:    whatsapp,
-        contact_phone:      phone,
-        contact_email:      email,
-      }),
+  const save = () =>
+    saver.save(async () => {
+      await sendJson("/api/admin/settings", "POST", {
+        business_name: form.businessName,
+        logo_url: form.logoUrl.startsWith("/assets/") ? "" : form.logoUrl,
+        whatsapp_number: form.whatsapp,
+        contact_phone: form.phone,
+        contact_email: form.email,
+        business_address: form.address,
+        business_hours: form.hours,
+        social_links: form.social,
+      });
     });
-    setSaving(false);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2500);
-  }
 
   return (
-    <div className="max-w-lg space-y-5">
+    <div className="max-w-2xl space-y-5">
       <p className="text-sm" style={{ color: labelColor }}>
-        These values update across the entire site instantly — no redeployment needed.
+        These values update the whole website, including the business details Google reads, as soon as you save.
       </p>
 
-      {/* WhatsApp */}
-      <div className="rounded-xl border p-6 space-y-4" style={{ background: "var(--adm-surface)", borderColor: "var(--adm-border)" }}>
-        <div className="flex items-center gap-2">
-          <MessageCircle className="h-4 w-4" style={{ color: "#25D366" }} />
-          <h2 className="text-sm font-semibold" style={{ color: "var(--adm-text)" }}>WhatsApp Number</h2>
-        </div>
-        <div>
-          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.15em]" style={{ color: labelColor }}>
-            Number (digits only, include country code)
-          </label>
-          <input
-            type="text"
-            value={whatsapp}
-            onChange={(e) => setWhatsapp(e.target.value.replace(/\D/g, ""))}
-            placeholder="447700140900"
-            className="h-10 w-full rounded-lg border px-3 text-sm outline-none font-mono"
-            style={{ background: inputBg, borderColor: inputBorder, color: inputColor }}
-          />
-          <p className="mt-1.5 text-xs" style={{ color: labelColor }}>
-            Used in: WhatsApp floating button, all wa.me links site-wide
-          </p>
-        </div>
-        <div className="rounded-lg px-3 py-2 text-xs" style={{ background: "var(--adm-surface-2)", color: labelColor }}>
-          Preview: <span className="font-mono" style={{ color: "var(--adm-text-sub)" }}>https://wa.me/{whatsapp}</span>
-        </div>
-      </div>
+      <Card title="Business">
+        <Field label="Business name" value={form.businessName} onChange={(businessName) => set({ businessName })} hint="Used in the header, footer, page titles and structured data. Text inside the pages is edited under Pages." />
+        <MediaPicker label="Logo" value={form.logoUrl} onChange={(m) => set({ logoUrl: m?.url ?? "/assets/logo-mrm.png" })} hint="A square picture with a transparent background works best. Remove it to go back to the original logo." />
+      </Card>
 
-      {/* Call / Phone number */}
-      <div className="rounded-xl border p-6 space-y-4" style={{ background: "var(--adm-surface)", borderColor: "var(--adm-border)" }}>
-        <div className="flex items-center gap-2">
-          <Phone className="h-4 w-4" style={{ color: "var(--adm-accent-ink)" }} />
-          <h2 className="text-sm font-semibold" style={{ color: "var(--adm-text)" }}>Call / Phone Number</h2>
+      <Card title="Contact details">
+        <Field label="Phone number (as you want it shown)" value={form.phone} onChange={(phone) => set({ phone })} />
+        <Field label="WhatsApp number" value={form.whatsapp} onChange={(v) => set({ whatsapp: v.replace(/\D/g, "") })} hint="Digits only, with the country code, e.g. 447700140900" />
+        <Field label="Email" type="email" value={form.email} onChange={(email) => set({ email })} />
+        <Field label="Street" value={form.address.street} onChange={(street) => set({ address: { ...form.address, street } })} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="City" value={form.address.city} onChange={(city) => set({ address: { ...form.address, city } })} />
+          <Field label="Postcode" value={form.address.postcode} onChange={(postcode) => set({ address: { ...form.address, postcode } })} />
         </div>
-        <div>
-          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.15em]" style={{ color: labelColor }}>
-            Phone number (as you want it displayed)
-          </label>
-          <input
-            type="text"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="+44 2080 5090 14"
-            className="h-10 w-full rounded-lg border px-3 text-sm outline-none font-mono"
-            style={{ background: inputBg, borderColor: inputBorder, color: inputColor }}
-          />
-          <p className="mt-1.5 text-xs" style={{ color: labelColor }}>
-            Used in: footer &ldquo;Support&rdquo; line, homepage phone card, help &amp; support page — as the clickable call (tel:) number
-          </p>
-        </div>
-        <div className="rounded-lg px-3 py-2 text-xs" style={{ background: "var(--adm-surface-2)", color: labelColor }}>
-          Preview: <span className="font-mono" style={{ color: "var(--adm-text-sub)" }}>tel:{phone.replace(/[^\d+]/g, "")}</span>
-        </div>
-      </div>
+      </Card>
 
-      {/* Email */}
-      <div className="rounded-xl border p-6 space-y-4" style={{ background: "var(--adm-surface)", borderColor: "var(--adm-border)" }}>
-        <div className="flex items-center gap-2">
-          <Mail className="h-4 w-4" style={{ color: "var(--adm-accent-ink)" }} />
-          <h2 className="text-sm font-semibold" style={{ color: "var(--adm-text)" }}>Contact Email</h2>
+      <Card title="Opening hours">
+        <Toggle label="Open 24/7" checked={form.hours.always} onChange={(always) => set({ hours: { ...form.hours, always } })} />
+        {!form.hours.always &&
+          WEEK_DAYS.map((day, i) => {
+            const d = form.hours.days[i];
+            const time = (key: "open" | "close") => (
+              <input
+                type="time"
+                aria-label={`${day} ${key}`}
+                value={d[key]}
+                disabled={d.closed}
+                onChange={(e) => setDay(i, { [key]: e.target.value })}
+                className="h-9 rounded-lg border px-2 text-sm disabled:opacity-40"
+                style={{ background: "var(--adm-input-bg)", borderColor: "var(--adm-input-border)", color: "var(--adm-input-text)" }}
+              />
+            );
+            return (
+              <div key={day} className="flex flex-wrap items-center gap-3 text-sm" style={{ color: "var(--adm-text)" }}>
+                <span className="w-24">{day}</span>
+                {time("open")} – {time("close")}
+                <Toggle label="Closed" checked={d.closed} onChange={(closed) => setDay(i, { closed })} />
+              </div>
+            );
+          })}
+      </Card>
+
+      <Card title="Social profiles" hint="Only the ones you fill in appear in the footer.">
+        <div className="grid gap-4 sm:grid-cols-2">
+          {SOCIAL_NETWORKS.map(({ key, label }) => (
+            <Field key={key} label={label} type="url" placeholder="https://" value={form.social[key] ?? ""} onChange={(v) => set({ social: { ...form.social, [key]: v } })} />
+          ))}
         </div>
-        <div>
-          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.15em]" style={{ color: labelColor }}>
-            Support / contact email address
-          </label>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="support@BTS.uk"
-            className="h-10 w-full rounded-lg border px-3 text-sm outline-none"
-            style={{ background: inputBg, borderColor: inputBorder, color: inputColor }}
-          />
-          <p className="mt-1.5 text-xs" style={{ color: labelColor }}>
-            Used in: footer email link, contact page
-          </p>
-        </div>
-        <div className="rounded-lg px-3 py-2 text-xs" style={{ background: "var(--adm-surface-2)", color: labelColor }}>
-          Preview: <span className="font-mono" style={{ color: "var(--adm-text-sub)" }}>mailto:{email}</span>
-        </div>
-      </div>
+      </Card>
 
       {/* Stripe (read-only: keys are set as server env vars) */}
       <div className="rounded-xl border p-6 space-y-4" style={{ background: "var(--adm-surface)", borderColor: "var(--adm-border)" }}>
@@ -167,15 +124,7 @@ export function SettingsClient({
         </p>
       </div>
 
-      <button
-        onClick={handleSave}
-        disabled={saving}
-        className="flex items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-semibold text-[#0B1F3A] transition hover:brightness-95 disabled:opacity-50"
-        style={{ background: "#F5B21B" }}
-      >
-        <Save className="h-4 w-4" />
-        {saving ? "Saving…" : saved ? "✓ Saved" : "Save Settings"}
-      </button>
+      <SaveBar saver={saver} onSave={save} />
     </div>
   );
 }

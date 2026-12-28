@@ -1,4 +1,4 @@
-﻿import * as React from "react"
+import * as React from "react"
 import * as AccordionPrimitive from "@radix-ui/react-accordion"
 import { Plus } from "lucide-react"
 
@@ -50,7 +50,9 @@ const AccordionContent = React.forwardRef<
 >(({ className, children, ...props }, ref) => (
   <AccordionPrimitive.Content
     ref={ref}
-    className="overflow-hidden text-sm data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
+    // Closed answers stay in the HTML (collapsed and hidden) so search engines can read them.
+    forceMount
+    className="overflow-hidden text-sm transition-[visibility] duration-200 data-[state=closed]:invisible data-[state=closed]:h-0 data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
     {...props}
   >
     <div

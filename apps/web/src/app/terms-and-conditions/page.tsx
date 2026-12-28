@@ -1,11 +1,10 @@
-﻿import type { Metadata } from "next";
 import { FullFooterSection } from "@/components/FullFooterSection";
 import { SiteTopHeader } from "@/components/layout/SiteTopHeader";
+import { PageBreadcrumbs, PageExtras } from "@/components/cms/PageParts";
+import { InlineText } from "@/components/cms/rich-text";
+import { builtinMetadata, getBuiltinPage } from "@/lib/cms/pages";
 
-export const metadata: Metadata = {
-  title: "Terms & Conditions",
-  description: "The terms that apply to bookings, payments, cancellations and journeys with MRM Executive Voyage.",
-};
+export const generateMetadata = () => builtinMetadata("/terms-and-conditions");
 
 const sections = [
   {
@@ -44,23 +43,23 @@ const sections = [
   },
 ];
 
-export default function TermsAndConditionsPage() {
+export default async function TermsAndConditionsPage() {
+  const page = await getBuiltinPage("/terms-and-conditions");
+  const { texts } = page;
   return (
     <div className="min-h-screen bg-background text-foreground">
       <SiteTopHeader />
+      <PageBreadcrumbs page={page} />
 
       {/* Hero */}
       <section className="BTS-hero-ambient BTS-section-onyx BTS-grid-bg relative overflow-hidden pb-12 pt-20 md:pb-16 md:pt-28">
         <div className="container mx-auto max-w-4xl px-4 text-center">
           <span className="BTS-pill">Legal</span>
           <h1 className="mt-6 text-3xl font-bold tracking-tight text-foreground md:text-5xl">
-            Terms &amp; Conditions
-          </h1>
+                {page.customH1 ?? "Terms & Conditions"}
+              </h1>
           <div className="BTS-divider mx-auto mt-6 w-24" />
-          <p className="mx-auto mt-6 max-w-2xl text-[15px] leading-relaxed text-body">
-            The agreements and policies that govern every MRM Executive Voyage booking,
-            cancellation, and customer interaction.
-          </p>
+          <p className="mx-auto mt-6 max-w-2xl text-[15px] leading-relaxed text-body"><InlineText text={texts["the-agreements-and-policies-that-govern"]} /></p>
         </div>
       </section>
 
@@ -90,6 +89,7 @@ export default function TermsAndConditionsPage() {
         </div>
       </main>
 
+      <PageExtras page={page} />
       <FullFooterSection />
     </div>
   );

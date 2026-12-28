@@ -1,0 +1,113 @@
+import type { TextField } from "@/lib/cms/types";
+
+/**
+ * Default wording of the headings and paragraphs in the designed pages. The key is used in the page code as
+ * texts["key"]; admins override the value in Admin → Pages → Content. Don't rename keys: saved edits use them.
+ */
+export const defaultTexts: Record<string, TextField[]> = {
+  "/": [
+    { key: "pre-booked-transfers-to-from-and", kind: "paragraph", value: "Pre-booked transfers to, from and within London. Reliable, professional drivers and guaranteed lowest prices." },
+    { key: "why-choose-mrm-executive-voyage", kind: "heading", value: "Why choose MRM Executive Voyage" },
+    { key: "every-journey-comes-with-our-commitment", kind: "paragraph", value: "Every journey comes with our commitment to quality, reliability, and the best value in London." },
+    { key: "booked-in-three-simple-steps", kind: "heading", value: "Booked in three simple steps" },
+    { key: "from-quote-to-drop-off-everything", kind: "paragraph", value: "From quote to drop-off, everything is handled online — with a real person on hand 24/7 if you need us." },
+    { key: "transfers-to-every-london-airport", kind: "heading", value: "Transfers to every London airport" },
+    { key: "reliable-punctual-transfers-to-and-from", kind: "paragraph", value: "Reliable, punctual transfers to and from all major London airports. We monitor your flight to ensure we're there exactly when you need us." },
+    { key: "a-vehicle-for-every-journey", kind: "heading", value: "A vehicle for every journey" },
+    { key: "from-everyday-saloons-to-spacious-minibuses", kind: "paragraph", value: "From everyday saloons to spacious minibuses, our immaculately maintained fleet is ready to serve." },
+    { key: "find-the-perfect-taxi-service-for", kind: "heading", value: "Find the perfect taxi service for every journey" },
+    { key: "our-services-are-designed-to-cater", kind: "paragraph", value: "Our services are designed to cater to every specific requirement. From standard point-to-point transfers to extensive corporate roadshows, we have the logistical capability and the premium vehicles to deliver excellence." },
+    { key: "why-mrm-executive-voyage-is-the", kind: "heading", value: "Why MRM Executive Voyage is the right choice" },
+    { key: "we-don-t-just-provide-a", kind: "paragraph", value: "We don't just provide a ride; we provide a reliable transport partnership. With a focus on professionalism, punctuality, and comfort, we stand out as London's premier transfer service." },
+    { key: "what-our-passengers-say", kind: "heading", value: "What our passengers say" },
+    { key: "pre-book-taxis-online-with-mrm", kind: "heading", value: "Pre-book taxis online with MRM Executive Voyage" },
+    { key: "mrm-executive-voyage-is-your-trusted", kind: "paragraph", value: "MRM Executive Voyage is your trusted partner for executive transport across London and its major airports. Whether you're heading to a crucial business meeting, catching a flight from Heathrow, or simply exploring the city, our pre-booking platform ensures a seamless, comfortable journey from start to finish." },
+    { key: "with-transparent-pricing-professional-drivers-and", kind: "paragraph", value: "With transparent pricing, professional drivers, and a diverse fleet tailored to your requirements, we take the stress out of London travel." },
+    { key: "why-choose-us-for-your-london", kind: "heading", value: "Why choose us for your London travel?" },
+    { key: "navigating-london-s-busy-streets-and", kind: "paragraph", value: "Navigating London's busy streets and airports requires local expertise and reliable logistics. We've built our reputation on ensuring every passenger reaches their destination comfortably and safely. Our advanced booking system, flight monitoring technology, and dedicated customer support team work in tandem to deliver an unparalleled service experience." },
+    { key: "whether-you-are-a-solo-traveler", kind: "paragraph", value: "Whether you are a solo traveler, a family on vacation, or a corporate team, we have the right vehicle and the right driver for you. Experience the MRM Executive Voyage difference today." },
+    { key: "get-an-instant-quote-with-the", kind: "heading", value: "Get an instant quote with the MRM Executive Voyage app" },
+    { key: "book-your-ride-faster-track-your", kind: "paragraph", value: "Book your ride faster, track your driver in real-time, and manage all your bookings from your pocket. Available on iOS and Android." },
+    { key: "frequently-asked-questions", kind: "heading", value: "Frequently asked questions" },
+    { key: "everything-you-need-to-know-about", kind: "paragraph", value: "Everything you need to know about booking with MRM Executive Voyage." },
+    { key: "still-have-a-question", kind: "paragraph", value: "Still have a question?" },
+    { key: "our-team-is-available-24-7", kind: "paragraph", value: "Our team is available 24/7 by phone or WhatsApp." },
+  ],
+  "/about-us": [
+    { key: "mrm-executive-voyage-delivers-dependable-taxi", kind: "paragraph", value: "MRM Executive Voyage delivers dependable taxi and airport transfer services across London — combining professional drivers, transparent pricing, and a modern booking experience." },
+    { key: "london-focused-transport-finished-with-care", kind: "heading", value: "London-focused transport, finished with care" },
+    { key: "we-are-a-london-focused-transport", kind: "paragraph", value: "We are a London-focused transport team dedicated to premium airport and city transfers. From early-morning flights to late-night pickups, every journey is managed with reliability and care." },
+    { key: "our-mission-is-simple-make-travel", kind: "paragraph", value: "Our mission is simple: make travel effortless. With licensed drivers, quality vehicles, and responsive support, passengers arrive on time and in comfort." },
+    { key: "the-standards-behind-every-ride", kind: "heading", value: "The standards behind every ride" },
+    { key: "precision-punctuality-professionalism", kind: "heading", value: "Precision, punctuality, professionalism" },
+    { key: "every-mrm-executive-voyage-booking-is", kind: "paragraph", value: "Every MRM Executive Voyage booking is handled with care. Airport transfers, business rides, or point-to-point travel — we deliver a smooth, premium experience every mile." },
+  ],
+  "/airport-transfers": [
+    { key: "choose-your-airport-to-view-transfer", kind: "paragraph", value: "Choose your airport to view transfer info, fixed fares, and start a booking — covered by flight monitoring, free waiting time, and meet & greet on arrival." },
+    { key: "every-major-london-airport", kind: "heading", value: "Every major London airport" },
+    { key: "fixed-pricing-transparent-waiting-policies-and", kind: "paragraph", value: "Fixed pricing, transparent waiting policies, and chauffeur-grade vehicles for every terminal." },
+  ],
+  "/services": [
+    { key: "the-same-booking-engine-powers-airport", kind: "paragraph", value: "The same booking engine powers airport transfers, business travel, and point-to-point rides — with transparent pricing and premium vehicles across every category." },
+    { key: "a-service-for-every-journey", kind: "heading", value: "A service for every journey" },
+    { key: "from-quick-city-hops-to-executive", kind: "paragraph", value: "From quick city hops to executive transport — each service shares one booking engine, one fleet, one quality bar." },
+  ],
+  "/help-and-support": [
+    { key: "reach-the-mrm-executive-voyage-team", kind: "paragraph", value: "Reach the MRM Executive Voyage team 24/7. Send us a message below and we'll respond as quickly as possible — usually within the hour." },
+    { key: "talk-to-a-real-person", kind: "heading", value: "Talk to a real person" },
+    { key: "pick-the-channel-that-suits-you", kind: "paragraph", value: "Pick the channel that suits you. Our team is available day and night for bookings, changes, and any questions." },
+    { key: "send-a-message", kind: "heading", value: "Send a message" },
+    { key: "tell-us-what-you-need-and", kind: "paragraph", value: "Tell us what you need and we'll get back to you fast." },
+  ],
+  "/london-hotel-transfers": [
+    { key: "hotel-to-airport-airport-to-hotel", kind: "paragraph", value: "Hotel-to-airport, airport-to-hotel, or hotel-to-anywhere — book a premium fixed-fare transfer in minutes." },
+    { key: "choose-your-hotel-for-seamless-transfers", kind: "heading", value: "Choose your hotel for seamless transfers" },
+    { key: "from-heathrow-to-gatwick-luton-stansted", kind: "paragraph", value: "From Heathrow to Gatwick, Luton, Stansted, and London City — we handle pickup, route planning, and on-time arrivals for every journey." },
+    { key: "frequently-asked-questions", kind: "heading", value: "Frequently asked questions" },
+  ],
+  "/london-station-taxi": [
+    { key: "fixed-fare-station-pickup-across-every", kind: "paragraph", value: "Fixed-fare station pickup across every major London terminal. Fast arrivals, professional drivers, premium vehicles." },
+    { key: "premium-taxis-from-every-major-london", kind: "heading", value: "Premium taxis from every major London station" },
+    { key: "we-make-station-travel-simple-with", kind: "paragraph", value: "We make station travel simple with punctual pickups, fixed fares, and professional drivers — to airports, hotels, offices, or home." },
+    { key: "london-station-transfers", kind: "heading", value: "London station transfers" },
+    { key: "frequently-asked-questions", kind: "heading", value: "Frequently asked questions" },
+  ],
+  "/london-taxi": [
+    { key: "professional-london-taxi-transfers-any-pickup", kind: "paragraph", value: "Professional London taxi transfers — any pickup, any destination. Fixed fares, quality vehicles, trusted drivers." },
+    { key: "choose-your-car-from-any-london", kind: "heading", value: "Choose your car from any London area" },
+    { key: "mrm-executive-voyage-covers-every-london", kind: "paragraph", value: "MRM Executive Voyage covers every London neighbourhood with safe, reliable transfers for station journeys, hotel pickups, airport routes, and business travel." },
+  ],
+  "/taxi-booking-app": [
+    { key: "book-rides-track-drivers-live-and", kind: "paragraph", value: "Book rides, track drivers live, and manage your journeys in one place. Premium service, transparent fares, on every journey." },
+    { key: "engineered-for-executive-travel", kind: "heading", value: "Engineered for executive travel" },
+    { key: "from-download-to-door-to-door", kind: "heading", value: "From download to door-to-door in 5 steps" },
+    { key: "one-app-for-every-london-journey", kind: "heading", value: "One app for every London journey" },
+    { key: "the-mrm-executive-voyage-app-gives", kind: "paragraph", value: "The MRM Executive Voyage app gives you a refined, secure way to schedule rides across London — airport transfers, station pickups, hotel runs, and corporate journeys, all in one polished experience." },
+    { key: "frequently-asked-questions", kind: "heading", value: "Frequently asked questions" },
+  ],
+  "/taxi-fare-calculator": [
+    { key: "enter-your-route-for-an-instant", kind: "paragraph", value: "Enter your route for an instant fixed-fare estimate. Premium vehicles, transparent pricing, professional drivers." },
+    { key: "select-the-right-car-for-your", kind: "heading", value: "Select the right car for your group" },
+    { key: "every-option-shows-passenger-and-luggage", kind: "paragraph", value: "Every option shows passenger and luggage capacity at a glance." },
+    { key: "compare-taxi-fares-save-money", kind: "heading", value: "Compare taxi fares & save money" },
+    { key: "use-our-calculator-to-understand-your", kind: "paragraph", value: "Use our calculator to understand your route cost before you commit. MRM Executive Voyage helps you plan smarter with upfront pricing tailored to your pickup, drop-off, and vehicle choice." },
+    { key: "transparent-pricing", kind: "heading", value: "Transparent pricing" },
+    { key: "your-quote-reflects-the-journey-you", kind: "paragraph", value: "Your quote reflects the journey you book. We focus on clarity so you always know what you're paying for, from airport runs to cross-town trips." },
+    { key: "book-your-ride-in-seconds", kind: "heading", value: "Book your ride in seconds" },
+    { key: "once-you-re-happy-with-the", kind: "paragraph", value: "Once you're happy with the fare, confirm your details and lock your driver. Fast, simple, and built for busy schedules." },
+    { key: "built-around-your-london-journey", kind: "heading", value: "Built around your London journey" },
+    { key: "frequently-asked-questions", kind: "heading", value: "Frequently asked questions" },
+  ],
+  "/privacy-policy": [
+    { key: "how-mrm-executive-voyage-collects-uses", kind: "paragraph", value: "How MRM Executive Voyage collects, uses, and protects the data you share when booking, browsing, or contacting us." },
+  ],
+  "/terms-and-conditions": [
+    { key: "the-agreements-and-policies-that-govern", kind: "paragraph", value: "The agreements and policies that govern every MRM Executive Voyage booking, cancellation, and customer interaction." },
+  ],
+  "/drive-with-us": [
+    { key: "apply-today-to-join-london-s", kind: "paragraph", value: "Apply today to join London's premium pre-booked transfer network. Steady demand. Professional brand. Fair pay." },
+    { key: "start-your-application", kind: "heading", value: "Start your application" },
+    { key: "tell-us-about-you-our-driver", kind: "paragraph", value: "Tell us about you — our driver team will reach out within 48 hours." },
+    { key: "click-to-upload-your-licence", kind: "paragraph", value: "Click to upload your licence" },
+  ],
+};

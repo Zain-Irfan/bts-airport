@@ -1,11 +1,10 @@
-﻿import type { Metadata } from "next";
 import { FullFooterSection } from "@/components/FullFooterSection";
 import { SiteTopHeader } from "@/components/layout/SiteTopHeader";
+import { PageBreadcrumbs, PageExtras } from "@/components/cms/PageParts";
+import { InlineText } from "@/components/cms/rich-text";
+import { builtinMetadata, getBuiltinPage } from "@/lib/cms/pages";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description: "How MRM Executive Voyage collects, uses and protects your personal information when you book with us.",
-};
+export const generateMetadata = () => builtinMetadata("/privacy-policy");
 
 const policySections = [
   {
@@ -80,22 +79,22 @@ const policySections = [
   },
 ];
 
-export default function PrivacyPolicyPage() {
+export default async function PrivacyPolicyPage() {
+  const page = await getBuiltinPage("/privacy-policy");
+  const { texts } = page;
   return (
     <div className="min-h-screen bg-background text-foreground">
       <SiteTopHeader />
+      <PageBreadcrumbs page={page} />
 
       <section className="BTS-hero-ambient BTS-section-onyx BTS-grid-bg relative overflow-hidden pb-12 pt-20 md:pb-16 md:pt-28">
         <div className="container mx-auto max-w-4xl px-4 text-center">
           <span className="BTS-pill">Privacy</span>
           <h1 className="mt-6 text-3xl font-bold tracking-tight text-foreground md:text-5xl">
-            Privacy Policy
-          </h1>
+                {page.customH1 ?? "Privacy Policy"}
+              </h1>
           <div className="BTS-divider mx-auto mt-6 w-24" />
-          <p className="mx-auto mt-6 max-w-2xl text-[15px] leading-relaxed text-body">
-            How MRM Executive Voyage collects, uses, and protects the data you share when
-            booking, browsing, or contacting us.
-          </p>
+          <p className="mx-auto mt-6 max-w-2xl text-[15px] leading-relaxed text-body"><InlineText text={texts["how-mrm-executive-voyage-collects-uses"]} /></p>
         </div>
       </section>
 
@@ -124,6 +123,7 @@ export default function PrivacyPolicyPage() {
         </div>
       </main>
 
+      <PageExtras page={page} />
       <FullFooterSection />
     </div>
   );

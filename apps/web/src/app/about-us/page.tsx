@@ -1,19 +1,21 @@
-﻿import type { Metadata } from "next";
 import Link from "next/link";
 import { ShieldCheck, Clock3, BadgeCheck, Users, Sparkles } from "lucide-react";
 import { FullFooterSection } from "@/components/FullFooterSection";
 import { SiteTopHeader } from "@/components/layout/SiteTopHeader";
+import { PageBreadcrumbs, PageExtras } from "@/components/cms/PageParts";
+import { InlineText } from "@/components/cms/rich-text";
+import { builtinMetadata, getBuiltinPage } from "@/lib/cms/pages";
 import { Button } from "@/components/ui/button";
 
-export const metadata: Metadata = {
-  title: "About Us",
-  description: "Meet MRM Executive Voyage: a licensed, fully insured London airport transfer and chauffeur service with fixed fares and professional drivers.",
-};
+export const generateMetadata = () => builtinMetadata("/about-us");
 
-export default function AboutUsPage() {
+export default async function AboutUsPage() {
+  const page = await getBuiltinPage("/about-us");
+  const { texts } = page;
   return (
     <div className="min-h-screen bg-background text-foreground">
       <SiteTopHeader />
+      <PageBreadcrumbs page={page} />
 
       <main>
         {/* ── Hero ── */}
@@ -24,13 +26,9 @@ export default function AboutUsPage() {
               About us
             </p>
             <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-foreground drop-shadow-sm md:text-5xl lg:text-6xl">
-              Trusted London transfers, built around you
-            </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-lg leading-7 text-body">
-              MRM Executive Voyage delivers dependable taxi and airport transfer services
-              across London — combining professional drivers, transparent
-              pricing, and a modern booking experience.
-            </p>
+                {page.customH1 ?? "Trusted London transfers, built around you"}
+              </h1>
+            <p className="mx-auto mt-6 max-w-2xl text-lg leading-7 text-body"><InlineText text={texts["mrm-executive-voyage-delivers-dependable-taxi"]} /></p>
           </div>
         </section>
 
@@ -49,20 +47,9 @@ export default function AboutUsPage() {
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-ink">
                 Who we are
               </p>
-              <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-                London-focused transport, finished with care
-              </h2>
-              <p className="text-body">
-                We are a London-focused transport team dedicated to premium
-                airport and city transfers. From early-morning flights to
-                late-night pickups, every journey is managed with reliability
-                and care.
-              </p>
-              <p className="text-muted-foreground">
-                Our mission is simple: make travel effortless. With licensed
-                drivers, quality vehicles, and responsive support, passengers
-                arrive on time and in comfort.
-              </p>
+              <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">{texts["london-focused-transport-finished-with-care"]}</h2>
+              <p className="text-body"><InlineText text={texts["we-are-a-london-focused-transport"]} /></p>
+              <p className="text-muted-foreground"><InlineText text={texts["our-mission-is-simple-make-travel"]} /></p>
               <div className="pt-2">
                 <Button asChild size="lg">
                   <Link href="/taxi-quote">Book a Taxi</Link>
@@ -79,9 +66,7 @@ export default function AboutUsPage() {
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-ink">
                 Why MRM Executive Voyage
               </p>
-              <h2 className="mt-3 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-                The standards behind every ride
-              </h2>
+              <h2 className="mt-3 text-3xl font-bold tracking-tight text-foreground md:text-4xl">{texts["the-standards-behind-every-ride"]}</h2>
             </div>
             <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
               <AboutCard
@@ -114,18 +99,13 @@ export default function AboutUsPage() {
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-ink">
               Our promise
             </p>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-              Precision, punctuality, professionalism
-            </h2>
-            <p className="mt-5 text-body leading-8">
-              Every MRM Executive Voyage booking is handled with care. Airport transfers,
-              business rides, or point-to-point travel — we deliver a smooth,
-              premium experience every mile.
-            </p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-foreground md:text-4xl">{texts["precision-punctuality-professionalism"]}</h2>
+            <p className="mt-5 text-body leading-8"><InlineText text={texts["every-mrm-executive-voyage-booking-is"]} /></p>
           </div>
         </section>
       </main>
 
+      <PageExtras page={page} />
       <FullFooterSection />
     </div>
   );

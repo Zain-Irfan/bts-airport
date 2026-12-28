@@ -1,130 +1,72 @@
-﻿"use client";
+"use client";
 
-import Link from "next/link";
 import { ChevronDown } from "lucide-react";
-import { usePathname } from "next/navigation";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-
+import { MenuAnchor } from "@/components/layout/MenuAnchor";
+import { isActivePath, useActivePath } from "@/components/layout/use-active-path";
+import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
 import { cn } from "@/lib/utils";
-import { airportTransferLinks, serviceLinks } from "@/lib/site-nav-data";
 
 const ROUTE_START_EVENT = "ukride-route-start";
 
+/** Desktop header menu — managed in Admin → Menus. */
 export function MainNav() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const [airportRoutesPrefetched, setAirportRoutesPrefetched] = useState(false);
-  const [serviceRoutesPrefetched, setServiceRoutesPrefetched] = useState(false);
+  const { header } = useSiteSettings();
+  const current = useActivePath();
 
-  const prefetchAirportRoutes = () => {
-    if (airportRoutesPrefetched) return;
-    airportTransferLinks.forEach((item) => {
-      router.prefetch(item.href);
-    });
-    setAirportRoutesPrefetched(true);
-  };
-
-  const prefetchServiceRoutes = () => {
-    if (serviceRoutesPrefetched) return;
-    serviceLinks.forEach((item) => {
-      router.prefetch(item.href);
-    });
-    setServiceRoutesPrefetched(true);
-  };
-
-  const startRouteLoading = () => {
-    window.dispatchEvent(new Event(ROUTE_START_EVENT));
-  };
-
-  const navLink = (href: string, label: string) => {
-    const active = pathname === href;
-    return (
-      <Link
-        href={href}
-        onClick={startRouteLoading}
-        className={cn(
-          "relative inline-flex items-center transition-colors duration-300 after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-gold after:transition-transform after:duration-300",
-          active
-            ? "text-foreground after:scale-x-100"
-            : "text-body hover:text-foreground hover:after:scale-x-100",
-        )}
-      >
-        {label}
-      </Link>
+  const linkClass = (active: boolean) =>
+    cn(
+      "relative inline-flex items-center gap-2 transition-colors duration-300 after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-gold after:transition-transform after:duration-300",
+      active ? "text-foreground after:scale-x-100" : "text-body hover:text-foreground hover:after:scale-x-100",
     );
-  };
 
-  const airportActive = pathname.startsWith("/airport-transfers");
-  const servicesActive = pathname.startsWith("/services");
+  const startRouteLoading = (newTab: boolean) => () => {
+    if (!newTab) window.dispatchEvent(new Event(ROUTE_START_EVENT));
+  };
 
   return (
-    <nav className="flex items-center gap-5 text-sm font-medium lg:gap-6 xl:gap-7">
-      {navLink("/", "Home")}
-
-      <div
-        className="group relative"
-        onMouseEnter={prefetchAirportRoutes}
-        onFocus={prefetchAirportRoutes}
-      >
-        <button
-          type="button"
-          className={cn(
-            "relative inline-flex cursor-pointer items-center gap-2 transition-colors duration-300 after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-gold after:transition-transform after:duration-300 group-hover:after:scale-x-100",
-            airportActive
-              ? "text-foreground after:scale-x-100"
-              : "text-body hover:text-foreground",
-          )}
-        >
-          Airport Transfers
-          <ChevronDown className="h-4 w-4 opacity-80 transition-transform duration-300 group-hover:rotate-180" />
-        </button>
-        <div className="invisible absolute left-0 top-full z-50 theme-light mt-3 w-72 -translate-y-1 rounded-xl border border-border bg-popover p-2 opacity-0 shadow-lg transition-all duration-300 ease-out group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
-          {airportTransferLinks.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={startRouteLoading}
-              className="block rounded-lg px-3 py-2.5 text-sm text-body transition-colors duration-200 hover:bg-muted hover:text-foreground"
-            >
+    <nav className="flex items-center gap-5 text-sm font-medium lg:gap-6 xl:gap-7" aria-label="Main">
+      {header.items.map((item) => {
+        const active = isActivePath(current, item.url) || item.children.some((c) => isActivePath(current, c.url));
+        if (!item.children.length) {
+          return (
+            <MenuAnchor key={item.id} item={item} onClick={startRouteLoading(item.newTab)} className={linkClass(active)}>
               {item.label}
-            </Link>
-          ))}
-        </div>
-      </div>
-
-      <div
-        className="group relative"
-        onMouseEnter={prefetchServiceRoutes}
-        onFocus={prefetchServiceRoutes}
-      >
-        <button
-          type="button"
-          className={cn(
-            "relative inline-flex cursor-pointer items-center gap-2 transition-colors duration-300 after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-gold after:transition-transform after:duration-300 group-hover:after:scale-x-100",
-            servicesActive
-              ? "text-foreground after:scale-x-100"
-              : "text-body hover:text-foreground",
-          )}
-        >
-          Services
-          <ChevronDown className="h-4 w-4 opacity-80 transition-transform duration-300 group-hover:rotate-180" />
-        </button>
-        <div className="invisible absolute left-0 top-full z-50 theme-light mt-3 w-64 -translate-y-1 rounded-xl border border-border bg-popover p-2 opacity-0 shadow-lg transition-all duration-300 ease-out group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
-          {serviceLinks.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={startRouteLoading}
-              className="block rounded-lg px-3 py-2.5 text-sm text-body transition-colors duration-200 hover:bg-muted hover:text-foreground"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </div>
-      </div>
-      {navLink("/about-us", "About Us")}
-      {navLink("/help-and-support", "Help and support")}
+            </MenuAnchor>
+          );
+        }
+        const label = (
+          <>
+            {item.label}
+            <ChevronDown className="h-4 w-4 opacity-80 transition-transform duration-300 group-hover:rotate-180" />
+          </>
+        );
+        return (
+          <div key={item.id} className="group relative">
+            {item.url ? (
+              <MenuAnchor item={item} onClick={startRouteLoading(item.newTab)} className={linkClass(active)}>
+                {label}
+              </MenuAnchor>
+            ) : (
+              <button type="button" className={cn("cursor-pointer", linkClass(active))}>{label}</button>
+            )}
+            {/* pt-3 bridges the gap so the menu stays open while the pointer moves down to it */}
+            <div className="invisible absolute left-0 top-full z-50 -translate-y-1 pt-3 opacity-0 transition-all duration-300 ease-out group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+              <div className="theme-light w-72 rounded-xl border border-border bg-popover p-2 shadow-lg">
+                {item.children.map((child) => (
+                  <MenuAnchor
+                    key={child.id}
+                    item={child}
+                    onClick={startRouteLoading(child.newTab)}
+                    className="block rounded-lg px-3 py-2.5 text-sm text-body transition-colors duration-200 hover:bg-muted hover:text-foreground"
+                  >
+                    {child.label}
+                  </MenuAnchor>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      })}
     </nav>
   );
 }

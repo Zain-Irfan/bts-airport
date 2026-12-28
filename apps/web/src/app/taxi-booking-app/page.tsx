@@ -1,20 +1,14 @@
-import type { Metadata } from "next";
 import { CheckCircle2, Apple } from "lucide-react";
 import { FaWhatsapp, FaGooglePlay } from "react-icons/fa";
 import { FullFooterSection } from "@/components/FullFooterSection";
 import { SiteTopHeader } from "@/components/layout/SiteTopHeader";
+import { PageBreadcrumbs, PageExtras } from "@/components/cms/PageParts";
+import { InlineText } from "@/components/cms/rich-text";
+import { builtinMetadata, getBuiltinPage } from "@/lib/cms/pages";
 import { getSiteSettings } from "@/lib/site-settings";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { FaqList } from "@/components/cms/FaqList";
 
-export const metadata: Metadata = {
-  title: "Taxi Booking App",
-  description: "Book London airport transfers and taxis in seconds with the MRM Executive Voyage app: instant quotes and all your bookings in one place.",
-};
+export const generateMetadata = () => builtinMetadata("/taxi-booking-app");
 
 const featureItems = [
   "Book your taxi in seconds with easy pickup and dropoff setup.",
@@ -33,42 +27,9 @@ const howItWorks = [
   "Track your assigned driver and enjoy a smooth journey.",
 ];
 
-const faqs = [
-  {
-    q: "What is the MRM Executive Voyage Taxi App?",
-    a: "A premium ride booking experience for pre-booked London taxis with live tracking, fixed fares and account-wide booking history.",
-  },
-  {
-    q: "Is there any booking fee while using the MRM Executive Voyage app?",
-    a: "No booking fees are added when you reserve through the MRM Executive Voyage app. The quoted price is the final fare.",
-  },
-  {
-    q: "How do I book a taxi using the MRM Executive Voyage app?",
-    a: "Enter pickup and dropoff, choose your vehicle class, confirm your details, and pay securely in-app.",
-  },
-  {
-    q: "Can I get fare details in advance?",
-    a: "Yes — the app shows a transparent fixed quote before you confirm. No surge or hidden charges.",
-  },
-  {
-    q: "Does MRM Executive Voyage offer airport transfers?",
-    a: "Yes — flight-monitored airport transfers across Heathrow, Gatwick, Luton, Stansted, City and Southend.",
-  },
-  {
-    q: "Can I manage bookings inside the app?",
-    a: "View, amend, or cancel any booking from your dashboard, and re-book past journeys with one tap.",
-  },
-  {
-    q: "Is the MRM Executive Voyage app available across all London?",
-    a: "Yes — MRM Executive Voyage covers all London zones plus major UK airport routes.",
-  },
-  {
-    q: "Is customer support available in the app?",
-    a: "24/7 support via in-app chat, phone, and WhatsApp.",
-  },
-];
-
 export default async function TaxiBookingAppPage() {
+  const page = await getBuiltinPage("/taxi-booking-app");
+  const { texts } = page;
   const { whatsapp } = await getSiteSettings();
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -83,6 +44,7 @@ export default async function TaxiBookingAppPage() {
       </a>
 
       <SiteTopHeader />
+      <PageBreadcrumbs page={page} />
 
       {/* Hero */}
       <section className="BTS-hero-ambient BTS-luxury-section-1 BTS-grid-bg relative overflow-hidden py-20 lg:py-28">
@@ -91,13 +53,9 @@ export default async function TaxiBookingAppPage() {
             <div className="space-y-6">
               <span className="BTS-pill">MRM Executive Voyage app</span>
               <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-                Travel smarter with the trusted MRM Executive Voyage taxi app
+                {page.customH1 ?? "Travel smarter with the trusted MRM Executive Voyage taxi app"}
               </h1>
-              <p className="max-w-xl text-[15px] leading-relaxed text-body">
-                Book rides, track drivers live, and manage your journeys in
-                one place. Premium service, transparent fares, on every
-                journey.
-              </p>
+              <p className="max-w-xl text-[15px] leading-relaxed text-body"><InlineText text={texts["book-rides-track-drivers-live-and"]} /></p>
               <div className="flex flex-wrap gap-4 pt-2">
                 <a
                   href="#"
@@ -140,9 +98,7 @@ export default async function TaxiBookingAppPage() {
           </div>
           <div className="space-y-6">
             <span className="BTS-pill">Features</span>
-            <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-              Engineered for executive travel
-            </h2>
+            <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">{texts["engineered-for-executive-travel"]}</h2>
             <ul className="space-y-3.5">
               {featureItems.map((item) => (
                 <li key={item} className="flex items-start gap-3 text-[15px] leading-relaxed text-body">
@@ -160,9 +116,7 @@ export default async function TaxiBookingAppPage() {
         <div className="container mx-auto grid items-center gap-12 px-4 md:grid-cols-2">
           <div className="space-y-6">
             <span className="BTS-pill">How it works</span>
-            <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-              From download to door-to-door in 5 steps
-            </h2>
+            <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">{texts["from-download-to-door-to-door"]}</h2>
             <ol className="space-y-4">
               {howItWorks.map((item, index) => (
                 <li
@@ -192,15 +146,9 @@ export default async function TaxiBookingAppPage() {
       <section className="BTS-section-charcoal relative py-20 md:py-28">
         <div className="container mx-auto max-w-3xl px-4 text-center">
           <span className="BTS-pill">Always reliable</span>
-          <h2 className="mt-6 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-            One app for every London journey
-          </h2>
+          <h2 className="mt-6 text-3xl font-bold tracking-tight text-foreground md:text-4xl">{texts["one-app-for-every-london-journey"]}</h2>
           <div className="BTS-divider mx-auto mt-6 w-24" />
-          <p className="mt-6 text-[15px] leading-relaxed text-body">
-            The MRM Executive Voyage app gives you a refined, secure way to schedule rides
-            across London — airport transfers, station pickups, hotel runs,
-            and corporate journeys, all in one polished experience.
-          </p>
+          <p className="mt-6 text-[15px] leading-relaxed text-body"><InlineText text={texts["the-mrm-executive-voyage-app-gives"]} /></p>
         </div>
       </section>
 
@@ -209,22 +157,14 @@ export default async function TaxiBookingAppPage() {
         <div className="container mx-auto max-w-3xl px-4">
           <div className="mb-12 text-center">
             <span className="BTS-pill">FAQs</span>
-            <h2 className="mt-6 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-              Frequently asked questions
-            </h2>
+            <h2 className="mt-6 text-3xl font-bold tracking-tight text-foreground md:text-4xl">{texts["frequently-asked-questions"]}</h2>
             <div className="BTS-divider mx-auto mt-6 w-24" />
           </div>
-          <Accordion type="single" collapsible className="w-full">
-            {faqs.map((item, i) => (
-              <AccordionItem key={item.q} value={`faq-${i}`}>
-                <AccordionTrigger>{item.q}</AccordionTrigger>
-                <AccordionContent>{item.a}</AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+          <FaqList items={page.faqs} />
         </div>
       </section>
 
+      <PageExtras page={page} />
       <FullFooterSection />
     </div>
   );

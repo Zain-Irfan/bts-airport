@@ -17,12 +17,10 @@ import { HomeBookingForm } from "@/components/forms/HomeBookingForm";
 import { SiteTopHeader } from "@/components/layout/SiteTopHeader";
 import { Button } from "@/components/ui/button";
 import { getSiteSettings } from "@/lib/site-settings";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { FaqList } from "@/components/cms/FaqList";
+import { PageBreadcrumbs, PageExtras } from "@/components/cms/PageParts";
+import { InlineText, toParagraphs } from "@/components/cms/rich-text";
+import type { ResolvedPage } from "@/lib/cms/pages";
 
 export type AirportCityContent = {
   /** Display name e.g. "Heathrow", "Gatwick" */
@@ -116,7 +114,13 @@ const VALUE_PROPS = [
   },
 ];
 
-export async function AirportCityPageTemplate({ content }: { content: AirportCityContent }) {
+export async function AirportCityPageTemplate({
+  content,
+  page,
+}: {
+  content: AirportCityContent;
+  page: ResolvedPage;
+}) {
   const { whatsapp, phone } = await getSiteSettings();
   const story = content.storyImages ?? DEFAULT_STORY_IMAGES;
 
@@ -133,6 +137,7 @@ export async function AirportCityPageTemplate({ content }: { content: AirportCit
       </a>
 
       <SiteTopHeader />
+      <PageBreadcrumbs page={page} />
 
       {/* Hero */}
       <section className="BTS-hero-ambient BTS-luxury-section-1 BTS-grid-bg relative overflow-hidden py-20 lg:py-28">
@@ -155,10 +160,10 @@ export async function AirportCityPageTemplate({ content }: { content: AirportCit
               </div>
               <span className="BTS-pill">{content.pillLabel}</span>
               <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-                {content.headline}
+                {page.customH1 ?? content.headline}
               </h1>
               <p className="max-w-xl text-[15px] leading-relaxed text-body">
-                {content.subtitle}
+                <InlineText text={page.texts.subtitle} />
               </p>
               <div className="flex flex-col gap-3 text-sm text-gold-ink sm:flex-row sm:items-center">
                 <div className="flex items-center gap-2">
@@ -209,11 +214,11 @@ export async function AirportCityPageTemplate({ content }: { content: AirportCit
           <div className="space-y-5">
             <span className="BTS-pill">Premium service</span>
             <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-              A smooth {content.airportName} transfer, anywhere in London
+              {page.texts.introHeading}
             </h2>
-            {content.intro.map((p, i) => (
+            {toParagraphs(page.texts.intro).map((p, i) => (
               <p key={i} className="text-[15px] leading-relaxed text-body">
-                {p}
+                <InlineText text={p} />
               </p>
             ))}
             <Button asChild className="mt-2">
@@ -259,11 +264,11 @@ export async function AirportCityPageTemplate({ content }: { content: AirportCit
           <div className="order-2 space-y-5 md:order-1">
             <span className="BTS-pill">Reliable &amp; comfortable</span>
             <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-              {content.airportName} airport taxis built around your journey
+              {page.texts.reliableHeading}
             </h2>
-            {content.reliable.map((p, i) => (
+            {toParagraphs(page.texts.reliable).map((p, i) => (
               <p key={i} className="text-[15px] leading-relaxed text-body">
-                {p}
+                <InlineText text={p} />
               </p>
             ))}
             <Button asChild className="mt-2">
@@ -287,11 +292,11 @@ export async function AirportCityPageTemplate({ content }: { content: AirportCit
           <div className="space-y-5">
             <span className="BTS-pill">Inter-airport</span>
             <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-              Moving from {content.airportName} to another airport?
+              {page.texts.interAirportHeading}
             </h2>
-            {content.interAirport.map((p, i) => (
+            {toParagraphs(page.texts.interAirport).map((p, i) => (
               <p key={i} className="text-[15px] leading-relaxed text-body">
-                {p}
+                <InlineText text={p} />
               </p>
             ))}
             <Button asChild className="mt-2">
@@ -307,11 +312,11 @@ export async function AirportCityPageTemplate({ content }: { content: AirportCit
           <div className="space-y-5">
             <span className="BTS-pill">Gateway</span>
             <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-              MRM Executive Voyage: your gateway to {content.airportName}
+              {page.texts.gatewayHeading}
             </h2>
-            {content.gateway.map((p, i) => (
+            {toParagraphs(page.texts.gateway).map((p, i) => (
               <p key={i} className="text-[15px] leading-relaxed text-body">
-                {p}
+                <InlineText text={p} />
               </p>
             ))}
             {content.terminals ? (
@@ -377,17 +382,11 @@ export async function AirportCityPageTemplate({ content }: { content: AirportCit
             </h2>
             <div className="BTS-divider mx-auto mt-6 w-24" />
           </div>
-          <Accordion type="single" collapsible className="w-full">
-            {content.faqs.map((item, i) => (
-              <AccordionItem key={item.q} value={`faq-${i}`}>
-                <AccordionTrigger>{item.q}</AccordionTrigger>
-                <AccordionContent>{item.a}</AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+          <FaqList items={page.faqs} />
         </div>
       </section>
 
+      <PageExtras page={page} />
       <FullFooterSection />
     </div>
   );

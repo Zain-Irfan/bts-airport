@@ -1,4 +1,3 @@
-﻿import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -9,11 +8,11 @@ import {
 } from "lucide-react";
 import { FullFooterSection } from "@/components/FullFooterSection";
 import { SiteTopHeader } from "@/components/layout/SiteTopHeader";
+import { PageBreadcrumbs, PageExtras } from "@/components/cms/PageParts";
+import { InlineText } from "@/components/cms/rich-text";
+import { builtinMetadata, getBuiltinPage } from "@/lib/cms/pages";
 
-export const metadata: Metadata = {
-  title: "Our Services",
-  description: "Airport transfers, business travel, chauffeur and A-to-B taxi services across London, all at fixed prices with licensed drivers.",
-};
+export const generateMetadata = () => builtinMetadata("/services");
 
 const services = [
   {
@@ -46,10 +45,13 @@ const services = [
   },
 ];
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const page = await getBuiltinPage("/services");
+  const { texts } = page;
   return (
     <div className="min-h-screen bg-background text-foreground">
       <SiteTopHeader />
+      <PageBreadcrumbs page={page} />
 
       <main>
         {/* ── Hero ── */}
@@ -61,13 +63,9 @@ export default function ServicesPage() {
                 Services
               </p>
               <h1 className="text-4xl font-extrabold tracking-tight text-foreground drop-shadow-sm md:text-5xl lg:text-6xl">
-                Built for every London journey
+                {page.customH1 ?? "Built for every London journey"}
               </h1>
-              <p className="mx-auto max-w-2xl text-lg leading-7 text-body">
-                The same booking engine powers airport transfers, business
-                travel, and point-to-point rides — with transparent pricing and
-                premium vehicles across every category.
-              </p>
+              <p className="mx-auto max-w-2xl text-lg leading-7 text-body"><InlineText text={texts["the-same-booking-engine-powers-airport"]} /></p>
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                 <Link
                   href="/airport-transfers"
@@ -88,14 +86,9 @@ export default function ServicesPage() {
                 <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-ink">
                   Coverage
                 </p>
-                <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-                  A service for every journey
-                </h2>
+                <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground md:text-4xl">{texts["a-service-for-every-journey"]}</h2>
               </div>
-              <p className="max-w-md text-sm leading-6 text-muted-foreground">
-                From quick city hops to executive transport — each service
-                shares one booking engine, one fleet, one quality bar.
-              </p>
+              <p className="max-w-md text-sm leading-6 text-muted-foreground"><InlineText text={texts["from-quick-city-hops-to-executive"]} /></p>
             </div>
 
             <div className="grid gap-5 md:grid-cols-2">
@@ -132,6 +125,7 @@ export default function ServicesPage() {
         </section>
       </main>
 
+      <PageExtras page={page} />
       <FullFooterSection />
     </div>
   );

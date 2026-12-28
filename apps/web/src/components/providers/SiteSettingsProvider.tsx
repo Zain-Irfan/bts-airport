@@ -1,13 +1,9 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import type { SiteSettings } from "@/lib/site-settings";
+import { DEFAULT_SITE_SETTINGS, type SiteSettings } from "@/lib/cms/site-config";
 
-const SiteSettingsContext = createContext<SiteSettings>({
-  whatsapp: "447700140900",
-  phone: "+44 2080 5090 14",
-  email: "support@BTS.uk",
-});
+const SiteSettingsContext = createContext<SiteSettings>(DEFAULT_SITE_SETTINGS);
 
 export function SiteSettingsProvider({
   settings,

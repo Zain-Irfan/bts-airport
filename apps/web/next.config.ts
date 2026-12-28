@@ -33,12 +33,6 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: getAllowedDevOrigins(),
   // Keep DB drivers and Prisma out of the browser bundle
   serverExternalPackages: ["@prisma/client", "prisma"],
-  async redirects() {
-    return [
-      { source: "/blog", destination: "/", permanent: true },
-      { source: "/blog/:path*", destination: "/", permanent: true },
-    ];
-  },
 };
 
 export default nextConfig;

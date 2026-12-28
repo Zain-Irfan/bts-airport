@@ -2,26 +2,20 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ServiceDetailTemplate } from "@/components/services/ServiceDetailTemplate";
 import { serviceContent, type ServiceSlug } from "@/app/services/service-content";
+import { builtinMetadata, getBuiltinPage } from "@/lib/cms/pages";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
+type Props = { params: Promise<{ slug: string }> };
+
+export const generateStaticParams = () => [{ slug: "a-to-b-taxi" }, { slug: "dial-a-cab" }];
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const content = serviceContent[slug as ServiceSlug];
-  if (!content) return {};
-  return { title: content.title, description: content.subtitle };
+  return slug in serviceContent ? builtinMetadata(`/services/${slug}`) : {};
 }
 
-export default async function ServiceDetailPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function ServiceDetailPage({ params }: Props) {
   const { slug } = await params;
   const content = serviceContent[slug as ServiceSlug];
   if (!content) notFound();
-  return <ServiceDetailTemplate content={content} />;
+  return <ServiceDetailTemplate content={content} page={await getBuiltinPage(`/services/${slug}`)} />;
 }
-
