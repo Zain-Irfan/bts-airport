@@ -113,6 +113,8 @@ See `apps/web/src/lib/prisma.ts`: it parses `DATABASE_URL` and passes
 
 ## Admin panel & site settings
 - Admin at `/admin` (login `/admin/login`). Auth via `authStaff()` in `@/lib/auth`.
+- **Every admin page must start with `await requireStaff()`** (`@/lib/auth`), before loading data. The layout's check alone is not enough:
+  Next renders the page alongside the layout, so the page's data would be sent in the redirect's body.
 - **Admin → Settings** edits DB-backed values that update the whole site **instantly, no
   redeploy**: WhatsApp number, **Call/Phone number**, contact email. (Stripe keys are env vars only; Settings shows a masked status.)
   Backed by the `Setting` model; read via `getSiteSettings()` (server) / `useSiteSettings()`

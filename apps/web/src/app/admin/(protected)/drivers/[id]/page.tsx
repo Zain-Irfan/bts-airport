@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 
+import { requireStaff } from "@/lib/auth";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,6 +11,7 @@ import { DriverActions } from "@/components/admin/DriverActions";
 import { ArrowLeft, Mail, Phone, Car, MapPin, Calendar, FileText } from "lucide-react";
 
 export default async function DriverDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireStaff();
   const { id } = await params;
 
   const driver = await prisma.driver.findUnique({

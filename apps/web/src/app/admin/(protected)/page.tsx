@@ -1,11 +1,13 @@
 export const dynamic = "force-dynamic";
 
+import { requireStaff } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
 import { AdminPageContent } from "@/components/admin/AdminPageContent";
 import { CalendarCheck, CarFront, Users, MessageSquare, TrendingUp, Clock } from "lucide-react";
 
 export default async function AdminDashboardPage() {
+  await requireStaff();
   const [bookingCount, driverCount, userCount, contactCount, pendingDrivers, recentBookings] =
     await Promise.all([
       prisma.booking.count(),

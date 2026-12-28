@@ -1,3 +1,4 @@
+import { requireStaff } from "@/lib/auth";
 import type { Metadata } from "next";
 import { AdminPageContent } from "@/components/admin/AdminPageContent";
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
@@ -10,6 +11,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Menus" };
 
 export default async function MenusPage() {
+  await requireStaff();
   await ensureBuiltinRows();
   const [{ header, footer }, pages] = await Promise.all([
     getSiteSettings(),

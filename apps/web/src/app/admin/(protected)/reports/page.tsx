@@ -1,11 +1,13 @@
 export const dynamic = "force-dynamic";
 
+import { requireStaff } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
 import { AdminPageContent } from "@/components/admin/AdminPageContent";
 import { ReportsClient } from "@/components/admin/ReportsClient";
 
 export default async function ReportsPage() {
+  await requireStaff();
   const now = new Date();
   const twelveMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 11, 1);
 

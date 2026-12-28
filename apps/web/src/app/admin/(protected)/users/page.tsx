@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 
+import { requireStaff } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
 import { AdminPageContent } from "@/components/admin/AdminPageContent";
@@ -7,6 +8,7 @@ import { AddUserForm } from "@/components/admin/AddUserForm";
 import { UserActions } from "@/components/admin/UserActions";
 
 export default async function UsersPage() {
+  await requireStaff();
   const users = await prisma.user.findMany({
     orderBy: { createdAt: "desc" },
     select: { id: true, name: true, email: true, role: true, status: true, createdAt: true },

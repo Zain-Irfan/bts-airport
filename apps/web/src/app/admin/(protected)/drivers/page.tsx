@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 
+import { requireStaff } from "@/lib/auth";
 import Image from "next/image";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
@@ -8,6 +9,7 @@ import { AdminPageContent } from "@/components/admin/AdminPageContent";
 import { DriverActions } from "@/components/admin/DriverActions";
 
 export default async function DriversPage() {
+  await requireStaff();
   const drivers = await prisma.driver.findMany({
     orderBy: { createdAt: "desc" },
   });

@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { getServerSession, type NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
@@ -101,5 +102,15 @@ export async function authCustomer() {
 export async function authStaff() {
   const session = await auth();
   if (!session?.user || !isStaffRole(session.user.role)) return null;
+  return session;
+}
+
+/**
+ * First line of every admin page. The layout's check is not enough: Next renders pages alongside their
+ * layout, so without this the page's data is sent even when the layout redirects to the login.
+ */
+export async function requireStaff() {
+  const session = await authStaff();
+  if (!session) redirect("/admin/login");
   return session;
 }

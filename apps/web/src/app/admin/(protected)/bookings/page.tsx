@@ -1,11 +1,13 @@
 export const dynamic = "force-dynamic";
 
+import { requireStaff } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
 import { AdminPageContent } from "@/components/admin/AdminPageContent";
 import { BookingsClient } from "@/components/admin/BookingsClient";
 
 export default async function BookingsPage() {
+  await requireStaff();
   const [bookings, drivers] = await Promise.all([
     prisma.booking.findMany({
       orderBy: { createdAt: "desc" },

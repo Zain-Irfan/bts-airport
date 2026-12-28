@@ -1,3 +1,4 @@
+import { requireStaff } from "@/lib/auth";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AdminPageContent } from "@/components/admin/AdminPageContent";
@@ -14,6 +15,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Edit page" };
 
 export default async function EditPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireStaff();
   const { id } = await params;
   const [row, seo, site] = await Promise.all([
     prisma.page.findUnique({ where: { id } }),

@@ -4,11 +4,12 @@ import { AdminTopbar } from "@/components/admin/AdminTopbar";
 import { AdminPageContent } from "@/components/admin/AdminPageContent";
 import { SettingsClient } from "@/components/admin/SettingsClient";
 import { AdminAccountCard } from "@/components/admin/AdminAccountCard";
-import { authStaff } from "@/lib/auth";
+import { authStaff, requireStaff } from "@/lib/auth";
 import { getSiteSettings } from "@/lib/site-settings";
 import { maskedStripeKey, stripeMode } from "@/lib/stripe";
 
 export default async function SettingsPage() {
+  await requireStaff();
   const session = await authStaff();
   const settings = await getSiteSettings();
 

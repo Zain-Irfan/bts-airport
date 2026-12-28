@@ -1,11 +1,13 @@
 export const dynamic = "force-dynamic";
 
+import { requireStaff } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
 import { AdminPageContent } from "@/components/admin/AdminPageContent";
 import { ContactMarkRead } from "@/components/admin/ContactMarkRead";
 
 export default async function ContactsPage() {
+  await requireStaff();
   const contacts = await prisma.contact.findMany({
     orderBy: { createdAt: "desc" },
   });
