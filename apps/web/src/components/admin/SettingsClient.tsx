@@ -49,7 +49,7 @@ export function SettingsClient({ initial, stripe }: { initial: SiteSettings; str
       <Card title="Contact details">
         <Field label="Phone number (as you want it shown)" value={form.phone} onChange={(phone) => set({ phone })} />
         <Field label="WhatsApp number" value={form.whatsapp} onChange={(v) => set({ whatsapp: v.replace(/\D/g, "") })} hint="Digits only, with the country code, e.g. 447700140900" />
-        <Field label="Email" type="email" value={form.email} onChange={(email) => set({ email })} />
+        <Field label="Email" type="email" value={form.email} onChange={(email) => set({ email })} hint="Shown on the website. New booking, contact form and driver application alerts are also sent here." />
         <Field label="Street" value={form.address.street} onChange={(street) => set({ address: { ...form.address, street } })} />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="City" value={form.address.city} onChange={(city) => set({ address: { ...form.address, city } })} />

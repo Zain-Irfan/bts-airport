@@ -152,6 +152,11 @@ See `apps/web/src/lib/prisma.ts`: it parses `DATABASE_URL` and passes
   success page, whichever comes first. A `SELECT … FOR UPDATE` lock stops double bookings.
 - Local testing: Stripe test keys + card `4242 4242 4242 4242`; webhooks via `stripe listen`.
 
+## Emails (`src/lib/email.ts`)
+- Business alerts (new paid booking, contact form, driver application) go to the **contact email in Admin → Settings**; customers' replies go there too.
+- Resend's SDK returns errors instead of throwing: always send through `deliver()`, which logs `[email] … not sent` (PM2 error log).
+- Escape visitor-typed text with `esc()`. To test without sending, point `RESEND_BASE_URL` at a local fake server.
+
 ## Design system
 - Everything is themed through **CSS variables in `apps/web/src/app/globals.css`** (`:root`,
   `.dark`, and the `.admin-dark` / admin `--adm-*` tokens). Change colors there, not per-page.
@@ -195,8 +200,9 @@ Admin → **Pages, Images, Menus, Redirects, SEO Settings, Settings**. Code in `
 `ssh … 'mysql mrm'`, then `mrm-deploy`. (Done this way for the website admin on 2026-12-28.)
 
 ## Known open items / watch-list
-- **Customer emails still go to the test inbox:** `RESEND_TEST_EMAIL` is set on the server. Verify the sending domain in Resend, check
-  `EMAIL_FROM`, then remove that line from the shared env and reload PM2 (`mrm-set-env` can't clear a value).
+- **Customer emails are not delivered yet:** `EMAIL_FROM` is Resend's sandbox address, which only delivers to the Resend account owner. Verify
+  `mrmtaxi.co.uk` at resend.com/domains (DNS at Porkbun), then `mrm-set-env EMAIL_FROM` → `MRM Executive Voyage <bookings@mrmtaxi.co.uk>`.
+  `ADMIN_EMAIL` and `RESEND_TEST_EMAIL` in the server env are no longer read by the code.
 - **Rating/review figures are hardcoded** in 7 files (`grep -rE "1,?538" apps/web/src`): replace with the client's verified figures or remove.
 - `bts-airport.vercel.app` is still online and uses the old Aiven DB, so bookings made there never reach the live site. Pause it.
 - Payments switched from Revolut to Stripe. `payment_sessions.revolutOrderId` and the `revolut_secret_key` settings row are leftovers.

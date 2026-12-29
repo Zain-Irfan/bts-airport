@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { authStaff } from "@/lib/auth";
 import { sendBookingConfirmationEmail } from "@/lib/email";
+import { getSiteSettings } from "@/lib/site-settings";
 
 export async function GET() {
   const session = await authStaff();
@@ -14,10 +15,11 @@ export async function GET() {
     return NextResponse.json({ error: "EMAIL_FROM is not set in environment" }, { status: 500 });
   }
 
+  const { email: to } = await getSiteSettings();
   try {
     await sendBookingConfirmationEmail({
       customerName: "Test Customer",
-      customerEmail: process.env.RESEND_TEST_EMAIL || (session.user as { email?: string }).email || "",
+      customerEmail: to,
       bookingId: "TEST-123456",
       pickup: "Heathrow Airport, London",
       dropoff: "200 Baker Street, London",
@@ -33,7 +35,7 @@ export async function GET() {
 
     return NextResponse.json({
       ok: true,
-      message: `Test email sent to ${(session.user as { email?: string }).email}`,
+      message: `Test email sent to ${to}`,
       from: process.env.EMAIL_FROM,
     });
   } catch (err) {

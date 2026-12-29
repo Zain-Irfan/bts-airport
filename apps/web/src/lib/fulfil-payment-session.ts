@@ -2,7 +2,7 @@ import { parseCheckoutPayload } from "@/lib/checkout-payload";
 import { createBookingFromCheckout } from "@/lib/create-booking-from-checkout";
 import { prisma } from "@/lib/prisma";
 import { getStripe, isCheckoutPaid } from "@/lib/stripe";
-import { sendBookingConfirmationEmail } from "@/lib/email";
+import { sendBookingAlertEmail, sendBookingConfirmationEmail } from "@/lib/email";
 import { format } from "date-fns";
 
 /** Idempotent: confirm payment session and create the booking once Stripe reports it paid. */
@@ -62,14 +62,14 @@ export async function fulfilPaymentSession(sessionId: string) {
     return { updated, bookingId, isNewBooking };
   });
 
-  // Send confirmation email for new bookings only (idempotent)
+  // Email the customer and the business, for new bookings only (idempotent)
   if (isNewBooking && process.env.RESEND_API_KEY) {
     const { quote, pricing, customer } = payload;
     const name = `${customer.firstName} ${customer.lastName}`.trim();
     let dateFormatted = quote.dateStr;
     try { dateFormatted = format(new Date(quote.dateStr), "dd MMMM yyyy"); } catch { /* keep raw */ }
 
-    sendBookingConfirmationEmail({
+    const details = {
       customerName: name,
       customerEmail: customer.email,
       bookingId,
@@ -83,7 +83,17 @@ export async function fulfilPaymentSession(sessionId: string) {
       fare: pricing.totalPrice,
       flightNumber: quote.flight || null,
       meetGreet: pricing.meetFee > 0,
-    }).catch((err) => console.error("[email] booking confirmation failed:", err));
+    };
+    // A failed email never affects the booking; failures are logged in email.ts.
+    void Promise.allSettled([
+      sendBookingConfirmationEmail(details),
+      sendBookingAlertEmail({
+        ...details,
+        customerPhone: customer.phone,
+        vias: quote.vias,
+        returnTrip: quote.hasReturn && quote.returnDateStr ? `${quote.returnDateStr} at ${quote.returnTime ?? "12:00"}` : null,
+      }),
+    ]);
   }
 
   return { ok: true as const, session: updated, alreadyDone: false };
