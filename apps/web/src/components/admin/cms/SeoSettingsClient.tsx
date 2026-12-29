@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { MediaPicker } from "@/components/admin/cms/MediaPicker";
 import { Card, Field, SaveBar, sendJson, Toggle, useSaver } from "@/components/admin/cms/ui";
-import { applyTitleFormat } from "@/lib/cms/site-config";
+import { applyTitleFormat, DEFAULT_SHARE_IMAGE } from "@/lib/cms/site-config";
 import type { SeoSettings } from "@/lib/site-settings";
 
 export function SeoSettingsClient({ seo, businessName, siteUrl }: { seo: SeoSettings; businessName: string; siteUrl: string }) {
@@ -37,7 +37,7 @@ export function SeoSettingsClient({ seo, businessName, siteUrl }: { seo: SeoSett
           onChange={(title_format) => set({ title_format })}
           hint={<>For pages without their own meta title. {"{page}"} is the page name, {"{business}"} the business name. Example: {applyTitleFormat(form.title_format, "About Us", businessName)}</>}
         />
-        <MediaPicker label="Default share image" value={form.default_share_image} onChange={(m) => set({ default_share_image: m?.url ?? "" })} hint="Shown on WhatsApp, Facebook and so on when a page has no share image of its own. 1200 × 630 works best." />
+        <MediaPicker label="Default share image" value={form.default_share_image} onChange={(m) => set({ default_share_image: m?.url ?? DEFAULT_SHARE_IMAGE })} hint="Shown on WhatsApp, Facebook and so on when a page has no share image of its own. 1200 × 630 works best. Remove it to go back to the original image." />
       </Card>
 
       <Card title="Tracking" hint="Tag Manager and Analytics load only after a visitor accepts cookies, as UK law requires. They never load in this admin panel.">
@@ -72,7 +72,10 @@ export function SeoSettingsClient({ seo, businessName, siteUrl }: { seo: SeoSett
         {blocksEverything && <p className="text-xs font-semibold text-red-500">“Disallow: /” tells search engines to stay away from the whole website.</p>}
       </Card>
 
-      <SaveBar saver={saver} onSave={() => saver.save(async () => { await sendJson("/api/admin/settings", "POST", form); })} />
+      <SaveBar saver={saver} onSave={() => saver.save(async () => { await sendJson("/api/admin/settings", "POST", {
+        ...form,
+        default_share_image: form.default_share_image === DEFAULT_SHARE_IMAGE ? "" : form.default_share_image,
+      }); })} />
     </div>
   );
 }

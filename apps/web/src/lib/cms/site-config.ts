@@ -47,6 +47,9 @@ export const DEFAULT_COOKIE = {
 
 export const DEFAULT_TITLE_FORMAT = "{page} | {business}";
 
+/** Shown when a page is shared, until the admin picks another image (1200 × 630). */
+export const DEFAULT_SHARE_IMAGE = "/assets/share-mrm.jpg";
+
 export const DEFAULT_ROBOTS = `User-agent: *
 Allow: /
 Disallow: /admin

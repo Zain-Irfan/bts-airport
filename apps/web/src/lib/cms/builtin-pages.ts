@@ -121,7 +121,7 @@ const page = (path: string, p: Omit<BuiltinPage, "path" | "texts">): BuiltinPage
 export const BUILTIN_PAGES: BuiltinPage[] = [
   page("/", {
     name: "Home",
-    title: "MRM Executive Voyage | London Airport Transfers & Chauffeur Service",
+    title: "London Airport Transfers | MRM Executive Voyage",
     absoluteTitle: true,
     description:
       "Pre-book fixed-price London airport transfers and chauffeur journeys 24/7. Flight monitoring, free waiting time and licensed, professional drivers.",

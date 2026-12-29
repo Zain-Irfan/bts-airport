@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import type { Page } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSeoSettings, getSiteSettings } from "@/lib/site-settings";
-import { applyTitleFormat } from "@/lib/cms/site-config";
+import { applyTitleFormat, DEFAULT_SHARE_IMAGE } from "@/lib/cms/site-config";
 import { BUILTIN_PAGES, findBuiltinDefinition, getBuiltinDefinition, type BuiltinPage } from "@/lib/cms/builtin-pages";
 import { EMPTY_CONTENT, type Faq, type PageContent } from "@/lib/cms/types";
 import { getSiteUrl } from "@/lib/cms/site-url";
@@ -124,7 +124,9 @@ export const getPageById = cache(async (id: string): Promise<(ResolvedPage & { s
 
 export async function pageMetadata(page: ResolvedPage): Promise<Metadata> {
   const { businessName } = await getSiteSettings();
-  const images = page.shareImage ? [page.shareImage] : undefined;
+  const images = page.shareImage
+    ? [page.shareImage === DEFAULT_SHARE_IMAGE ? { url: page.shareImage, width: 1200, height: 630, alt: businessName } : page.shareImage]
+    : undefined;
   return {
     title: { absolute: page.title },
     description: page.description,

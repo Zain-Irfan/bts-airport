@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import {
   DEFAULT_COOKIE,
   DEFAULT_ROBOTS,
+  DEFAULT_SHARE_IMAGE,
   DEFAULT_SITE_SETTINGS as D,
   DEFAULT_TITLE_FORMAT,
   type SiteSettings,
@@ -59,7 +60,7 @@ export async function getSeoSettings(): Promise<SeoSettings> {
   const s = await loadSettings();
   return {
     titleFormat: s.title_format?.trim() || DEFAULT_TITLE_FORMAT,
-    shareImage: s.default_share_image?.trim() || "",
+    shareImage: s.default_share_image?.trim() || DEFAULT_SHARE_IMAGE,
     googleVerification: s.google_verification?.trim() || "",
     bingVerification: s.bing_verification?.trim() || "",
     robotsTxt: s.robots_txt?.trim() || DEFAULT_ROBOTS,
