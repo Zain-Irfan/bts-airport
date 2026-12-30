@@ -17,12 +17,17 @@ export async function POST(req: Request) {
     email?: string;
     phone?: string;
     message?: string;
-    /** Honeypot — must be empty */
-    company?: string;
+    /** Spam trap: hidden in the form, must be empty */
+    trap?: string;
   };
 
-  if (data.company?.trim()) {
-    return NextResponse.json({ ok: true }, { status: 201 });
+  // Say so instead of pretending it was sent, in case a real person ever trips it.
+  if (data.trap?.trim()) {
+    console.warn("[contact] message refused by the spam trap");
+    return NextResponse.json(
+      { error: "Your message could not be sent. Please email or call us instead." },
+      { status: 400 },
+    );
   }
 
   const name = data.name?.trim() ?? "";

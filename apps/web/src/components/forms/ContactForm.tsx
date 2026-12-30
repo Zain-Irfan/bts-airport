@@ -10,7 +10,7 @@ export function ContactForm() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
-  const [company, setCompany] = useState("");
+  const [trap, setTrap] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -25,7 +25,7 @@ export function ContactForm() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, phone, message, company }),
+        body: JSON.stringify({ name, email, phone, message, trap }),
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
 
@@ -129,17 +129,18 @@ export function ContactForm() {
         />
       </Field>
 
-      {/* Honeypot — hidden from users, bots often fill it */}
+      {/* Spam trap, hidden from people. Never give it a real field name (it was "company"): browser autofill
+          fills those in and genuine messages get treated as spam. */}
       <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden>
-        <label htmlFor="contact-company">Company</label>
+        <label htmlFor="contact-trap">Leave this empty</label>
         <input
-          id="contact-company"
+          id="contact-trap"
           type="text"
-          name="company"
+          name="trap"
           tabIndex={-1}
           autoComplete="off"
-          value={company}
-          onChange={(e) => setCompany(e.target.value)}
+          value={trap}
+          onChange={(e) => setTrap(e.target.value)}
         />
       </div>
 

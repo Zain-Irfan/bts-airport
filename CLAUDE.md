@@ -153,6 +153,9 @@ See `apps/web/src/lib/prisma.ts`: it parses `DATABASE_URL` and passes
 - Local testing: Stripe test keys + card `4242 4242 4242 4242`; webhooks via `stripe listen`.
 
 ## Emails (`src/lib/email.ts`)
+- Sender is `EMAIL_FROM` = `MRM Executive Voyage <bookings@mrmtaxi.co.uk>`. The domain is verified in Resend (Ireland, since 2026-12-30) through 4 Porkbun
+  records: TXT `resend._domainkey`, CNAME `rsend`, CNAME `send`, TXT `_dmarc`. `bookings@` is a real Porkbun
+  mailbox (webmail: https://webmail.porkbun.email), and the domain's other addresses forward into it (the root MX/SPF records).
 - Business alerts (new paid booking, contact form, driver application) go to the **contact email in Admin → Settings**; customers' replies go there too.
 - Resend's SDK returns errors instead of throwing: always send through `deliver()`, which logs `[email] … not sent` (PM2 error log).
 - Escape visitor-typed text with `esc()`. To test without sending, point `RESEND_BASE_URL` at a local fake server.
@@ -200,9 +203,7 @@ Admin → **Pages, Images, Menus, Redirects, SEO Settings, Settings**. Code in `
 `ssh … 'mysql mrm'`, then `mrm-deploy`. (Done this way for the website admin on 2026-12-28.)
 
 ## Known open items / watch-list
-- **Customer emails are not delivered yet:** `EMAIL_FROM` is Resend's sandbox address, which only delivers to the Resend account owner. Verify
-  `mrmtaxi.co.uk` at resend.com/domains (DNS at Porkbun), then `mrm-set-env EMAIL_FROM` → `MRM Executive Voyage <bookings@mrmtaxi.co.uk>`.
-  `ADMIN_EMAIL` and `RESEND_TEST_EMAIL` in the server env are no longer read by the code.
+- `ADMIN_EMAIL` and `RESEND_TEST_EMAIL` in the server env are leftovers; the code no longer reads them.
 - **Rating/review figures are hardcoded** in 7 files (`grep -rE "1,?538" apps/web/src`): replace with the client's verified figures or remove.
 - `bts-airport.vercel.app` is still online and uses the old Aiven DB, so bookings made there never reach the live site. Pause it.
 - Payments switched from Revolut to Stripe. `payment_sessions.revolutOrderId` and the `revolut_secret_key` settings row are leftovers.
